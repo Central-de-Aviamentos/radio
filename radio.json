@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "at": 1798547131710,
+ "config": {
+  "station": "Rádio Central de Aviamentos",
+  "sEvery": 3,
+  "aEvery": 15,
+  "xf": 1,
+  "duck": 15,
+  "rate": 100,
+  "shuffle": true,
+  "hour": false,
+  "chime": true,
+  "autoOn": false,
+  "repeatPage": true,
+  "week": [
+   {
+    "open": false,
+    "on": "08:40",
+    "off": "18:30"
+   },
+   {
+    "open": true,
+    "on": "08:40",
+    "off": "18:30"
+   },
+   {
+    "open": true,
+    "on": "08:40",
+    "off": "18:30"
+   },
+   {
+    "open": true,
+    "on": "08:40",
+    "off": "18:30"
+   },
+   {
+    "open": true,
+    "on": "08:40",
+    "off": "18:30"
+   },
+   {
+    "open": true,
+    "on": "08:40",
+    "off": "18:30"
+   },
+   {
+    "open": true,
+    "on": "08:00",
+    "off": "17:30"
+   }
+  ],
+  "closeWarn": {
+   "on": false,
+   "min": 15,
+   "text": "Atenção, clientes: nossa loja fecha em {min} minutos. Agradecemos a preferência."
+  },
+  "names": [
+   "Kelly"
+  ],
+  "places": [
+   "ao caixa",
+   "ao balcão",
+   "ao estoque",
+   "à frente da loja",
+   "ao escritório",
+   "ao telefone"
+  ],
+  "anns": []
+ },
+ "lib": [
+  {
+   "id": "v-workshop",
+   "kind": "spot",
+   "title": "Workshop",
+   "artist": "",
+   "dur": 24.3,
+   "gain": 1.9,
+   "file": "audio/vinhetas/workshop.mp3",
+   "fname": "workshop.mp3",
+   "size": 388799,
+   "added": 1798547131710
+  },
+  {
+   "id": "v-niver-formatura-etc",
+   "kind": "spot",
+   "title": "Niver, formatura etc.",
+   "artist": "",
+   "dur": 19.3,
+   "gain": -2.5,
+   "file": "audio/vinhetas/niver-formatura-etc.mp3",
+   "fname": "niver-formatura-etc.mp3",
+   "size": 309817,
+   "added": 1798547131710
+  },
+  {
+   "id": "v-festa-artesanato-e-aviamentos",
+   "kind": "spot",
+   "title": "Festa, artesanato e aviamentos",
+   "artist": "",
+   "dur": 20.8,
+   "gain": -4.1,
+   "file": "audio/vinhetas/festa-artesanato-e-aviamentos.mp3",
+   "fname": "festa-artesanato-e-aviamentos.mp3",
+   "size": 333650,
+   "added": 1798547131710
+  },
+  {
+   "id": "v-rede-sociais",
+   "kind": "spot",
+   "title": "Redes sociais",
+   "artist": "",
+   "dur": 27.3,
+   "gain": -4.5,
+   "file": "audio/vinhetas/rede-sociais.mp3",
+   "fname": "rede-sociais.mp3",
+   "size": 437705,
+   "added": 1798547131710
+  },
+  {
+   "id": "v-personalizados",
+   "kind": "spot",
+   "title": "Personalizados",
+   "artist": "",
+   "dur": 26.5,
+   "gain": -6.0,
+   "file": "audio/vinhetas/personalizados.mp3",
+   "fname": "personalizados.mp3",
+   "size": 424331,
+   "added": 1798547131710
+  },
+  {
+   "id": "v-mei-e-revenda",
+   "kind": "spot",
+   "title": "MEI e revenda",
+   "artist": "",
+   "dur": 15.5,
+   "gain": -3.9,
+   "file": "audio/vinhetas/mei-e-revenda.mp3",
+   "fname": "mei-e-revenda.mp3",
+   "size": 249205,
+   "added": 1798547131710
+  }
+ ]
+}

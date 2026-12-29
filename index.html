@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rádio Central de Aviamentos</title>
+<meta name="theme-color" content="#f57921">
+<meta name="radio-github" content="Central-de-Aviamentos/radio@main">
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Lexend+Exa:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de balcão da Central de Aviamentos, lido de longe e usado com um clique, o dia inteiro
+   IDEA: a mesa de uma rádio vestida com a marca da loja; a linha do tempo é uma fita métrica
+   PICTURE: o logo grande no lugar da capa, a marca girando enquanto a rádio está no ar, a fita com os próximos minutos
+   COLOUR and TYPE: laranja e marinho do logo, branco; Lexend Exa nos títulos, Lexend no texto
+   LAYOUT: faixa laranja no topo (marca, no ar, fita), depois chamada, botoneira e fila, depois biblioteca em abas */
+:root{color-scheme:light dark;--orange:#f57921;--navy:#2f1f64;--bg:light-dark(#f6f5fa,#100e24);--card:light-dark(#fff,#1a1736);--ink:light-dark(#1d1640,#f2f0fa);--mute:light-dark(#5d5878,#aca8cc);--line:light-dark(#e4e1ee,#2f2b58);--soft:light-dark(#efedf6,#24204a);--focus:light-dark(#2f1f64,#f57921);--btn:light-dark(#2f1f64,#f57921);--btnink:light-dark(#fff,#2f1f64);--rec:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,legend{font-family:"Lexend Exa",Lexend,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
+.small{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;z-index:9;font-weight:600}
+.skip:focus{top:12px}
+.tile{display:block;width:100%;height:100%;background:var(--orange);position:relative}
+.tile i{position:absolute;inset:14%;background:#fff;-webkit-mask:url(marca.png) center/contain no-repeat;mask:url(marca.png) center/contain no-repeat}
+.tile.sp{background:var(--navy)}.tile.sp i{background:var(--orange)}
+.tile.an{background:var(--navy)}.tile.an svg{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Ir para a biblioteca</a>
+
+<style>
+.deck{background:var(--orange);color:var(--navy);padding:14px 0 22px}
+.deck :focus-visible{outline-color:var(--navy);outline-offset:3px}
+.deck button{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+.deck button:hover{background:rgba(47,31,100,.12)}
+.bar{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;font-size:inherit}
+.brand .mk{width:68px;height:68px;flex:none;background:#fff;-webkit-mask:url(marca.png) center/contain no-repeat;mask:url(marca.png) center/contain no-repeat}
+.deck.on .brand .mk{animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.brand .bt{display:grid;gap:3px}
+.brand .r{font:700 21px/1 "Lexend Exa",Lexend,sans-serif;letter-spacing:.01em}
+.brand img{width:168px;height:auto;display:block}
+.lamp{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:7px 14px 7px 11px;border-radius:99px;font-weight:600;white-space:nowrap}
+.lamp i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+.lamp.on i{background:var(--orange);border-color:var(--orange);box-shadow:0 0 10px var(--orange);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.clock{display:flex;align-items:baseline;gap:10px;margin-left:auto}
+.clock time{font:700 clamp(30px,3.6vw,42px)/1 "Lexend Exa",Lexend,sans-serif;font-variant-numeric:tabular-nums}
+.now{display:grid;grid-template-columns:clamp(120px,15vw,190px) minmax(0,1fr) minmax(220px,300px);gap:clamp(16px,2.4vw,32px);align-items:center;margin-top:20px}
+.art{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--orange);box-shadow:0 14px 30px rgba(47,31,100,.3)}
+.art img{width:100%;height:100%;display:block;object-fit:cover}
+.kind{margin:0;font-weight:600}
+.ttl{font:700 clamp(30px,4vw,52px)/1.08 "Lexend Exa",Lexend,sans-serif;margin:6px 0 4px;overflow-wrap:anywhere;text-wrap:balance}
+#artist{margin:0;font-size:18px;min-height:1.5em}
+.times{display:flex;gap:18px;align-items:baseline;margin-top:10px}
+.times .rem{font:700 28px/1 "Lexend Exa",Lexend,sans-serif}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.deck button.main{background:var(--navy);color:#fff;min-width:170px;font-size:18px;min-height:52px}
+.deck button.main:hover{background:#40308a}
+.vol{display:flex;align-items:center;gap:8px;font-weight:600}
+.vol input{width:130px;accent-color:var(--navy)}
+.vol output{min-width:3.2em}
+.side{background:rgba(255,255,255,.3);border-radius:14px;padding:14px}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center;font-size:13px;font-weight:700}
+.meter canvas{width:100%;height:14px;display:block}
+.stat{margin:12px 0 0;display:grid;gap:8px}
+.stat div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(47,31,100,.25);padding-top:8px}
+.stat dt{font-size:15px;white-space:nowrap}.stat dd{margin:0;font-weight:700;text-align:right}
+.tape{margin-top:22px}
+.tape svg{width:100%;height:98px;display:block;overflow:visible}
+.tape .tn{font:600 13px "Lexend Exa",Lexend,sans-serif;fill:var(--navy)}
+.tape .bk{fill:var(--navy)}.tape .bk.nw{stroke:#fff;stroke-width:2}.tape .bk.sp{fill:#fff}
+.tape .bt{font:600 13px Lexend,sans-serif;fill:#fff}.tape .bt.sp{fill:var(--navy)}
+.tape .pl,.tape .em{font:700 13px Lexend,sans-serif;fill:var(--navy)}
+@media(max-width:980px){.now{grid-template-columns:clamp(110px,22vw,160px) minmax(0,1fr)}.side{grid-column:1/-1}.stat{grid-template-columns:repeat(3,minmax(0,1fr))}.stat div{flex-direction:column;gap:0}.stat dd{text-align:left}}
+@media(max-width:600px){.brand .mk{width:54px;height:54px}.brand img{width:140px}.brand .r{font-size:18px}.clock{margin-left:0}#keysBtn{display:none}
+.now{grid-template-columns:92px minmax(0,1fr);align-items:start;gap:6px 16px}.info{display:contents}.info>*{grid-column:2}.art{grid-row:1/span 4}.info>.ctrl{grid-column:1/-1}
+.ctrl .main{flex:1 1 100%}.ctrl button{flex:1 1 40%}.vol{flex:1 1 100%}.vol input{flex:1}.ttl{font-size:24px}.stat{grid-template-columns:1fr}.stat div{flex-direction:row}}
+</style>
+<header class="deck" id="deck">
+  <div class="wrap">
+    <div class="bar">
+      <h1 class="brand"><i class="mk" aria-hidden="true"></i><span class="bt"><span class="r">Rádio</span><img src="nome.png" alt="Central de Aviamentos" width="251" height="67"></span></h1>
+      <span class="lamp" id="lamp"><i></i><span id="lampTxt">Fora do ar</span></span>
+      <div class="clock"><time id="clock" class="num">--:--</time><span id="date"></span></div>
+      <button id="instBtn" hidden>Instalar</button>
+      <button id="keysBtn" aria-haspopup="dialog">Atalhos</button>
+    </div>
+    <div class="now">
+      <div class="art" id="art"></div>
+      <div class="info">
+        <p class="kind" id="kind">Pronta para tocar</p>
+        <p class="ttl" id="title">Rádio Central de Aviamentos</p>
+        <p id="artist"></p>
+        <div class="times"><span class="num" id="el">0:00</span><span class="num rem" id="rem" title="Tempo que falta para acabar">-0:00</span></div>
+        <div class="ctrl">
+          <button class="main" id="play">Ligar a rádio</button>
+          <button id="skip">Pular música</button>
+          <button id="annNow">Falar anúncio</button>
+          <button id="stopAnn" hidden>Parar a voz</button>
+          <label class="vol">Volume <input type="range" id="vol" min="0" max="100" value="85"><output id="volV" class="num" for="vol">85%</output></label>
+        </div>
+      </div>
+      <aside class="side" aria-label="Situação da rádio">
+        <div class="meter" aria-hidden="true"><span>E</span><canvas id="mL"></canvas><span>D</span><canvas id="mR"></canvas></div>
+        <dl class="stat">
+          <div><dt>Próximo anúncio</dt><dd class="num" id="sAnn">—</dd></div>
+          <div><dt>Próxima vinheta</dt><dd id="sVin">—</dd></div>
+          <div><dt>Horário automático</dt><dd id="sHor">Desligado</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <div class="tape"><svg id="tape" role="img" aria-label="Linha do tempo dos próximos minutos"></svg></div>
+  </div>
+</header>
+<div class="vh" aria-live="polite" id="live"></div>
+
+<style>
+main{padding:clamp(20px,3vw,36px) 0 40px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"seq pg" "seq carts";gap:20px;align-items:start}
+.p-seq{grid-area:seq}.p-pg{grid-area:pg}.p-carts{grid-area:carts}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.phd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel h2{font-size:24px}
+.p-pg{border:2px solid var(--orange)}
+.pgf{display:flex;gap:8px}
+.pgf input{flex:1;min-height:50px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:17px}
+.pgf input:focus{border-color:var(--focus);outline:0}
+.pgf button{min-height:50px;min-width:104px;font-size:17px}
+.pgrow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:start}
+.pgl{font-weight:600;font-size:14px;color:var(--mute);padding-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cb{min-height:42px;border-radius:99px;padding:0 15px;background:var(--soft)}
+.cb[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.cb.pl{background:var(--card);border:2px solid var(--orange)}
+.cb.rc{font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-pg.editing .cb.ed::after{content:"  ×";font-weight:700}
+.chips .none{color:var(--mute);font-size:14px;padding-top:10px}
+.pgadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pgadd form{display:flex;gap:6px}
+.pgadd input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.pgfoot{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{background:transparent;border:0;text-decoration:underline;padding:0 6px;font-weight:600}
+.lnk:hover{background:transparent;color:var(--focus)}
+#recBtn[aria-pressed=true]{background:var(--rec);color:var(--card);border-color:var(--rec)}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg [role=tab]{border:0;background:transparent;min-height:38px;border-radius:8px;font-weight:600;color:var(--mute)}
+.seg [role=tab][aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(47,31,100,.18)}
+ol.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:52px 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.rows li.e{display:block}
+.rows .at{font-weight:600}
+.rows .th{width:40px;height:40px;border-radius:8px;overflow:hidden}
+.rows .th img{width:100%;height:100%;display:block;object-fit:cover}
+.rows .nm{overflow:hidden}.rows .nm>b,.rows .nm>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows .nm>b{font-weight:600}.rows .nm>span{font-size:14px;color:var(--mute)}
+.rows .act{display:flex;gap:6px;align-items:center}
+.rows .act button{min-height:40px;padding:0 10px;font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--orange);color:var(--navy);margin-left:6px;vertical-align:1px}
+.chip.nv{background:var(--navy);color:#fff}
+.chip.lc{background:var(--soft);color:var(--ink)}
+:root[data-theme=dark] .chip.nv{background:#3d2b80}
+.upbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:12px}.upbar p{margin:0;flex:1 1 260px}
+.empty{color:var(--mute);padding:14px 0;margin:0}
+.carts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cart{position:relative;min-height:86px;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border:1px solid var(--line);border-left:6px solid var(--orange);background:var(--card);overflow:hidden}
+.cart .k{font:700 20px/1 "Lexend Exa",Lexend,sans-serif;color:var(--mute)}
+.cart .n{font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cart .d{font-size:13px;color:var(--mute)}
+.cart .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--orange);opacity:.22;pointer-events:none}
+.cart[aria-pressed=true]{border-color:var(--ink);border-left-color:var(--navy)}
+:root[data-theme=dark] .cart[aria-pressed=true]{border-left-color:var(--orange)}
+.cart[aria-pressed=true] .k{color:var(--ink)}
+@media(max-width:900px){.grid2{grid-template-columns:1fr;grid-template-areas:"pg" "carts" "seq"}}
+@media(max-width:600px){.rows li{grid-template-columns:40px minmax(0,1fr) auto}.rows .at{display:none}.pgrow{grid-template-columns:1fr;gap:2px}.pgl{padding-top:0}.pgadd{grid-template-columns:1fr}}
+</style>
+<main>
+  <div class="wrap grid2">
+    <section class="panel p-pg" id="pgBox" aria-labelledby="pgT">
+      <div class="phd"><h2 id="pgT">Chamar na loja</h2><span class="small" id="pgHint">A música abaixa e a voz chama</span></div>
+      <form class="pgf" id="pgForm" autocomplete="off">
+        <label class="vh" for="pgText">Nome ou recado para falar na loja</label>
+        <input id="pgText" maxlength="240" placeholder="Nome ou recado. Ex.: Ana" enterkeyhint="send">
+        <button class="btn-p" id="pgGo">Chamar</button>
+      </form>
+      <div class="pgrow"><span class="pgl" id="pgNL">Quem</span><div class="chips" id="pgNames" role="group" aria-labelledby="pgNL"></div></div>
+      <div class="pgrow"><span class="pgl" id="pgPL">Para onde</span><div class="chips" id="pgPlaces" role="group" aria-labelledby="pgPL"></div></div>
+      <div class="pgadd" id="pgAdd" hidden>
+        <form id="pgAddN"><label class="vh" for="pgNewN">Novo nome</label><input id="pgNewN" maxlength="30" placeholder="Novo nome"><button>Adicionar</button></form>
+        <form id="pgAddP"><label class="vh" for="pgNewP">Novo lugar</label><input id="pgNewP" maxlength="40" placeholder="Novo lugar. Ex.: à expedição"><button>Adicionar</button></form>
+      </div>
+      <div class="pgrow" id="pgLast" hidden><span class="pgl" id="pgRL">Repetir</span><div class="chips" id="pgRecent" role="group" aria-labelledby="pgRL"></div></div>
+      <div class="pgfoot">
+        <button id="recBtn" aria-pressed="false" hidden>Gravar recado</button>
+        <button id="recPlay" class="btn-p" hidden>Tocar na loja</button>
+        <button id="recDrop" hidden>Descartar</button>
+        <span class="small" id="recInfo" role="status"></span>
+        <button class="lnk" id="pgEdit" aria-pressed="false" style="margin-left:auto">Editar nomes e lugares</button>
+      </div>
+    </section>
+    <section class="panel p-carts" aria-labelledby="cT">
+      <div class="phd"><h2 id="cT">Botoneira</h2><span class="small">Toca por cima da música, que abaixa sozinha</span></div>
+      <div class="carts" id="carts"></div>
+    </section>
+    <section class="panel p-seq" aria-labelledby="qT">
+      <div class="phd">
+        <h2 id="qT">Sequência</h2>
+        <div class="seg" role="tablist" aria-label="Sequência">
+          <button role="tab" id="t-q" aria-controls="p-q" aria-selected="true">A seguir</button>
+          <button role="tab" id="t-h" aria-controls="p-h" aria-selected="false" tabindex="-1">Tocou hoje</button>
+        </div>
+      </div>
+      <div role="tabpanel" id="p-q" aria-labelledby="t-q"><ol class="rows" id="queue"></ol></div>
+      <div role="tabpanel" id="p-h" aria-labelledby="t-h" hidden><ol class="rows" id="hist"></ol></div>
+    </section>
+  </div>
+
+<style>
+.work{margin-top:28px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto}
+.tabs [role=tab]{flex:none;border:0;background:transparent;border-radius:10px 10px 0 0;min-height:52px;padding:0 18px;font:700 18px/1 "Lexend Exa",Lexend,sans-serif;color:var(--mute);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--orange)}
+.tabs .c{font:600 13px Lexend,sans-serif}
+.tp{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:18px}
+.tool{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tool input[type=search]{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.btn-p{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.btn-p:hover{background:var(--btn);opacity:.9}
+.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within label{outline:3px solid var(--focus);outline-offset:2px}
+label.btn-s{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;font-weight:600;border:1px solid var(--line);background:var(--card)}
+label.btn-p{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.lib li{grid-template-columns:40px minmax(0,1fr) 56px auto}
+.lib .dur{text-align:right;color:var(--mute)}
+.welcome{display:grid;grid-template-columns:132px minmax(0,1fr);gap:22px;align-items:center;padding:12px 0}
+.welcome img{width:100%;border-radius:14px;display:block}
+.welcome h3{font-size:24px;margin-bottom:8px}
+.welcome p{margin:0 0 14px;max-width:60ch}
+.ann{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.ann:first-child{border-top:0}
+.ann textarea,.f textarea{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);line-height:1.45}
+.ann .side2{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}
+.sw{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.sw input{width:22px;height:22px;flex:none;accent-color:var(--focus)}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0;display:grid;gap:14px;align-content:start}
+legend{font-size:18px;padding:0 6px}
+.f{display:grid;gap:6px;font-weight:600}
+.f .small{font-weight:400}
+.f input[type=number],.f input[type=time],.f input[type=text],.f input[type=password],.f select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);width:100%}
+.f input[type=range]{accent-color:var(--focus)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vlist{display:grid;gap:8px}
+.vo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.vo:has(input:checked){border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
+.vo input{width:22px;height:22px;accent-color:var(--focus)}
+.vo b,.vo .small{display:block}
+.vo button{min-height:40px;font-size:14px}
+.vbar{grid-column:1/-1;height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--orange)}
+details.more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.more .vlist{margin-top:4px}
+.week{display:grid;gap:6px}
+.wd{display:grid;grid-template-columns:minmax(0,1fr) 108px 108px;gap:8px;align-items:center}
+.wd .sw{min-height:40px}
+.wd input[type=time]{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 6px;background:var(--bg);width:100%}
+.wd.shut input[type=time]{opacity:.4}
+.wdh{font-size:13px;color:var(--mute)}
+.note{margin:18px 0 0;max-width:80ch}
+.drop{position:fixed;inset:0;background:color-mix(in srgb,var(--orange) 94%,transparent);color:var(--navy);display:none;place-items:center;z-index:8;font:700 clamp(24px,3.4vw,38px)/1.2 "Lexend Exa",Lexend,sans-serif;text-align:center;padding:24px}
+.drop.on{display:grid}
+.drop span{border:3px dashed var(--navy);border-radius:18px;padding:40px 50px}
+@media(max-width:600px){.lib li{grid-template-columns:40px minmax(0,1fr) auto}.lib .dur{display:none}.lib .act .opt{display:none}.ann{grid-template-columns:1fr}.ann .side2{flex-direction:row;flex-wrap:wrap}.welcome{grid-template-columns:84px minmax(0,1fr);gap:16px}.tp{padding:14px}.tabs [role=tab]{padding:0 12px;font-size:16px}.sets{grid-template-columns:1fr}.wd{grid-template-columns:minmax(0,1fr) 92px 92px}}
+</style>
+  <section class="work wrap" id="work" aria-label="Biblioteca e ajustes">
+    <div class="tabs" role="tablist" aria-label="Biblioteca e ajustes">
+      <button role="tab" id="w-s" aria-controls="wp-s" aria-selected="true">Músicas <span class="c" id="cS">0</span></button>
+      <button role="tab" id="w-v" aria-controls="wp-v" aria-selected="false" tabindex="-1">Vinhetas <span class="c" id="cV">0</span></button>
+      <button role="tab" id="w-a" aria-controls="wp-a" aria-selected="false" tabindex="-1">Anúncios <span class="c" id="cA">0</span></button>
+      <button role="tab" id="w-c" aria-controls="wp-c" aria-selected="false" tabindex="-1">Ajustes</button>
+    </div>
+    <div class="tp" role="tabpanel" id="wp-s" aria-labelledby="w-s">
+      <div class="tool">
+        <label class="vh" for="qS">Buscar música</label><input type="search" id="qS" placeholder="Buscar por música ou artista">
+        <span class="file"><input type="file" id="fD" webkitdirectory multiple><label for="fD" class="btn-p">Adicionar pasta</label></span>
+        <span class="file"><input type="file" id="fS" accept="audio/*,video/mp4,.mp3,.m4a,.mp4,.aac,.wav,.ogg,.opus,.flac,.webm" multiple><label for="fS" class="btn-s">Escolher arquivos</label></span>
+      </div>
+      <div class="upbar" id="upS" hidden><p id="upSTxt"></p><button class="btn-p" id="upSBtn">Enviar para todos</button></div>
+      <p class="small" id="sumS"></p>
+      <ol class="rows lib" id="libS"></ol>
+    </div>
+    <div class="tp" role="tabpanel" id="wp-v" aria-labelledby="w-v" hidden>
+      <div class="tool">
+        <p class="small" style="margin:0;flex:1 1 260px">Vinhetas, jingles, propagandas e recados gravados. Entram entre as músicas e ficam na botoneira; as nove primeiras tocam pelas teclas 1 a 9.</p>
+        <span class="file"><input type="file" id="fV" accept="audio/*,video/mp4,.mp3,.m4a,.mp4,.aac,.wav,.ogg,.opus,.flac,.webm" multiple><label for="fV" class="btn-p">Adicionar vinhetas</label></span>
+      </div>
+      <div class="upbar" id="upV" hidden><p id="upVTxt"></p><button class="btn-p" id="upVBtn">Enviar para todos</button></div>
+      <ol class="rows lib" id="libV"></ol>
+    </div>
+    <div class="tp" role="tabpanel" id="wp-a" aria-labelledby="w-a" hidden>
+      <div class="tool">
+        <p class="small" style="margin:0;flex:1 1 260px">A voz lê cada anúncio por cima da música. Os marcados como na rotação entram um de cada vez, no intervalo definido em Ajustes. Para chamar alguém na hora, use o quadro Chamar na loja.</p>
+        <button class="btn-p" id="addAnn">Novo anúncio</button>
+      </div>
+      <p class="small" id="sync1" style="margin:0 0 6px"></p>
+      <div id="annList"></div>
+    </div>
+    <div class="tp" role="tabpanel" id="wp-c" aria-labelledby="w-c" hidden>
+      <p class="small" id="sync2" style="margin:0 0 14px" role="status"></p>
+      <div class="sets">
+        <fieldset><legend>Voz</legend>
+          <div class="vlist" id="vList" role="radiogroup" aria-label="Voz dos anúncios e das chamadas"></div>
+          <details class="more" id="vMore" hidden><summary>Outras vozes deste computador</summary><div class="vlist" id="vList2" role="radiogroup" aria-label="Outras vozes"></div></details>
+          <p class="small" id="voiceHint" style="margin:0"></p>
+          <label class="f">Velocidade da fala<input type="range" id="rate" min="70" max="130"><span class="small" id="rateV"></span></label>
+          <label class="f" id="vvBox">Volume da voz<input type="range" id="voiceVol" min="50" max="250" step="5"><span class="small" id="voiceVolV"></span></label>
+        </fieldset>
+        <fieldset><legend>Anúncios e chamadas</legend>
+          <label class="f">Falar um anúncio a cada<input type="number" id="aEvery" min="1" max="240"><span class="small">minutos</span></label>
+          <label class="f">Volume da música durante a fala<input type="range" id="duck" min="0" max="80"><span class="small" id="duckV"></span></label>
+          <label class="sw"><input type="checkbox" id="chime"> Tocar o sinal antes dos anúncios</label>
+          <label class="sw"><input type="checkbox" id="repeatPage"> Repetir as chamadas duas vezes</label>
+          <label class="sw"><input type="checkbox" id="hour"> Falar a hora certa a cada hora cheia</label>
+          <label class="f">Nome da rádio na fala<input type="text" id="station" autocomplete="off"><span class="small">A voz diz este nome na hora certa e no teste de voz</span></label>
+        </fieldset>
+        <fieldset><legend>Som</legend>
+          <label class="sw"><input type="checkbox" id="level"> Deixar todas as faixas no mesmo volume</label>
+          <p class="small" style="margin:0">O volume da rádio agora vai além do normal: acima de 70% o som é reforçado e um limitador evita distorção. Se ainda ficar baixo, aumente também o volume do Windows e o da caixa de som.</p>
+          <label class="f">Tocar uma vinheta a cada<input type="number" id="sEvery" min="1" max="50"><span class="small">músicas</span></label>
+          <label class="f">Transição entre músicas<input type="number" id="xf" min="0" max="12"><span class="small">segundos de mistura entre uma e outra; 0 para corte seco</span></label>
+          <label class="sw"><input type="checkbox" id="shuffle"> Tocar músicas em ordem aleatória</label>
+        </fieldset>
+        <fieldset><legend>Horário da loja</legend>
+          <label class="sw"><input type="checkbox" id="autoOn"> Ligar e desligar a rádio sozinha</label>
+          <div class="week" id="week"></div>
+          <label class="sw"><input type="checkbox" id="cwOn"> Avisar os clientes antes de fechar</label>
+          <div class="row2">
+            <label class="f">Minutos antes<input type="number" id="cwMin" min="1" max="120"></label>
+          </div>
+          <label class="f">Texto do aviso<textarea id="cwText" maxlength="400" rows="4"></textarea><span class="small">Use {min} onde entram os minutos.</span></label>
+          <p class="small" style="margin:0">Deixe a rádio aberta no computador da caixa de som. Se o navegador pedir, clique uma vez na página: ele só libera o som depois de um clique.</p>
+        </fieldset>
+        <fieldset id="ghBox" hidden><legend>Edição para todos</legend>
+          <p class="small" id="ghState" style="margin:0" role="status"></p>
+          <form id="ghForm" class="f" autocomplete="off">
+            <label for="ghTok">Chave de edição do GitHub</label>
+            <input type="password" id="ghTok" autocomplete="off" spellcheck="false">
+            <span class="small">É um token do GitHub com permissão de escrita só neste repositório. Fica guardado neste navegador e não é enviado a mais nenhum lugar.</span>
+            <button class="btn-p" id="ghGo">Conectar este computador</button>
+          </form>
+          <button id="ghOut" hidden>Desconectar este computador</button>
+          <p class="small" style="margin:0"><a id="ghHelp" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Criar a chave no GitHub</a>: escolha só o repositório da rádio e, em permissões, Contents com leitura e escrita.</p>
+        </fieldset>
+      </div>
+      <p class="small note" id="noteTxt"></p>
+    </div>
+  </section>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.18);padding:12px 14px 12px 18px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:min(560px,calc(100vw - 24px));box-shadow:0 12px 30px rgba(16,14,36,.35);z-index:7}
+[hidden]{display:none!important}
+.toast button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);flex:none}
+.toast button:hover{background:rgba(255,255,255,.12)}
+.toast :focus-visible{outline-color:var(--orange)}
+dialog{border:0;border-radius:16px;padding:22px 24px;max-width:460px;width:calc(100vw - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(16,14,36,.5)}
+dialog h2{font-size:22px;margin-bottom:12px}
+dialog table{width:100%;border-collapse:collapse;margin-bottom:16px}
+dialog td{padding:8px 0;border-top:1px solid var(--line)}
+dialog p{margin:0 0 16px}
+kbd{display:inline-block;min-width:34px;text-align:center;font:600 14px Lexend,sans-serif;padding:3px 8px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--soft)}
+</style>
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
+<div class="drop" id="drop" aria-hidden="true"><span id="dropTxt">Solte para adicionar às músicas</span></div>
+<dialog id="keys" aria-labelledby="keysT">
+  <h2 id="keysT">Atalhos do teclado</h2>
+  <table><tbody>
+    <tr><td><kbd>Espaço</kbd></td><td>Ligar, pausar ou continuar</td></tr>
+    <tr><td><kbd>C</kbd></td><td>Chamar alguém: vai para o campo de chamada</td></tr>
+    <tr><td><kbd>P</kbd></td><td>Pular música</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Falar o próximo anúncio</td></tr>
+    <tr><td><kbd>1</kbd> a <kbd>9</kbd></td><td>Tocar a vinheta da botoneira</td></tr>
+    <tr><td><kbd>?</kbd></td><td>Mostrar estes atalhos</td></tr>
+  </tbody></table>
+  <button class="btn-p" id="keysClose" style="width:100%">Fechar</button>
+</dialog>
+<dialog id="ask" aria-labelledby="askT">
+  <h2 id="askT"></h2>
+  <p id="askP"></p>
+  <div class="row2"><button id="askNo">Cancelar</button><button class="btn-p" id="askYes">Enviar</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js" defer></script>
+<script>
+{
+/* ================= base: utilitários, ajustes, armazenamento ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{if(!isFinite(t)||t<0)t=0;t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const hm=d=>{d=new Date(d);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const NAVY='#2f1f64';
+/* dentro do Claude a página ganha nuvem e voz do Claude; fora dele (GitHub), usa o repositório e a voz embutida */
+const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
+
+/* ---------- capas: a da música, ou o logo da loja ---------- */
+const SPK='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 17h5l8-6v18l-8-6h-5z" fill="#fff"/><path d="M27 15c2 3 2 7 0 10" stroke="#f57921" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+const tile=k=>k==='ann'?`<span class="tile an">${SPK}</span>`:`<span class="tile${k==='spot'?' sp':''}" aria-hidden="true"><i></i></span>`;
+const urls=new Map();
+function coverUrl(it){if(!it||!it.cover)return null;if(typeof it.cover==='string')return it.cover;let u=urls.get(it.id);if(!u){u=URL.createObjectURL(it.cover);urls.set(it.id,u)}return u}
+const thumb=it=>{const u=coverUrl(it);return u?`<img src="${esc(u)}" alt="">`:tile(it.kind)};
+const bigArt=it=>{const u=coverUrl(it);return u?`<img src="${esc(u)}" alt="">`:it&&it.kind==='spot'?tile('spot'):'<img src="logo.png" alt="">'};
+const ttl=it=>it.title||it.name||'Sem título';
+
+/* ---------- guardar arquivos deste computador ---------- */
+let db=null;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('radio-loja',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function dbAll(){return new Promise(r=>{if(!db)return r([]);try{const q=db.transaction('files').objectStore('files').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})}
+function dbPut(o){try{db&&db.transaction('files','readwrite').objectStore('files').put(o)}catch(e){}}
+function dbDel(id){try{db&&db.transaction('files','readwrite').objectStore('files').delete(id)}catch(e){}}
+/* falas já prontas, para repetir na hora e funcionar sem internet */
+let vdb=null;
+function openVDB(){return new Promise(r=>{try{const q=indexedDB.open('radio-voz',1);q.onupgradeneeded=()=>q.result.createObjectStore('tts',{keyPath:'k'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function vGet(k){return new Promise(r=>{if(!vdb)return r(null);try{const q=vdb.transaction('tts').objectStore('tts').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function vPut(o){
+  if(!vdb)return;
+  try{vdb.transaction('tts','readwrite').objectStore('tts').put(o);
+    let idx=[];try{idx=JSON.parse(localStorage.getItem('radio-voz-idx')||'[]')}catch(e){}
+    idx=idx.filter(k=>k!==o.k);idx.push(o.k);
+    while(idx.length>160){const old=idx.shift();try{vdb.transaction('tts','readwrite').objectStore('tts').delete(old)}catch(e){}}
+    try{localStorage.setItem('radio-voz-idx',JSON.stringify(idx))}catch(e){}
+  }catch(e){}
+}
+
+/* ---------- ajustes ---------- */
+const LS='radio-loja-cfg';
+const T_RE=/^([01]\d|2[0-3]):[0-5]\d$/;
+const DAYS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const WEEK0=()=>[0,1,2,3,4,5,6].map(d=>({open:d>0,on:d===6?'08:00':'08:40',off:d===6?'17:30':'18:30'}));
+const PLACES0=['ao caixa','ao balcão','ao estoque','à frente da loja','ao escritório','ao telefone'];
+const CW0={on:false,min:15,text:'Atenção, clientes: nossa loja fecha em {min} minutos. Agradecemos a preferência.'};
+const STATION0='Rádio Central de Aviamentos';
+function fixWeek(w){const b=WEEK0();if(!Array.isArray(w))return b;return b.map((d,i)=>{const x=w[i]||{};return{open:typeof x.open==='boolean'?x.open:d.open,on:T_RE.test(x.on)?x.on:d.on,off:T_RE.test(x.off)?x.off:d.off}})}
+function fixCW(c){c=c||{};return{on:!!c.on,min:clamp(Math.round(+c.min)||CW0.min,1,120),text:String(c.text||CW0.text).slice(0,400)}}
+function fixList(a,n,len){return Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string').map(x=>x.replace(/\s+/g,' ').trim().slice(0,len)).filter(Boolean))].slice(0,n):[]}
+function fixAnns(v){return Array.isArray(v)?v.filter(x=>x&&typeof x.t==='string').slice(0,100).map(x=>({t:x.t.slice(0,1000),on:!!x.on})):[]}
+
+let cameFromOld=false;
+const cfg={station:STATION0,sEvery:2,aEvery:15,xf:4,duck:20,rate:95,shuffle:true,hour:false,chime:true,autoOn:false,repeatPage:true,
+  week:WEEK0(),closeWarn:{...CW0},names:[],places:[...PLACES0],
+  anns:[{t:'Atenção, clientes! Hoje tem linhas e barbantes com preço especial. Confira as ofertas no balcão.',on:true},
+        {t:'Precisa de ajuda para encontrar um aviamento? Chame um dos nossos atendentes.',on:true},
+        {t:'Você também compra pelo nosso site e pelo WhatsApp. Peça o número no caixa.',on:true}],
+  /* só deste computador */
+  vol:85,voiceVol:150,voice:'',level:true,wantOn:false};
+{
+  let had={};try{had=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+  Object.assign(cfg,had);
+  if(!Array.isArray(had.week)){cfg.week=WEEK0();if(had.autoOn&&T_RE.test(had.onAt)&&T_RE.test(had.offAt))cfg.week.forEach((d,i)=>{if(i>0){d.on=had.onAt;d.off=had.offAt}})}
+  cfg.week=fixWeek(cfg.week);cfg.closeWarn=fixCW(cfg.closeWarn);cfg.names=fixList(cfg.names,40,30);
+  cfg.places=Array.isArray(had.places)?fixList(cfg.places,20,40):[...PLACES0];cfg.anns=fixAnns(cfg.anns);
+  delete cfg.onAt;delete cfg.offAt;
+  if(!cfg.station||/^Rádio da Loja$/i.test(cfg.station))cfg.station=STATION0;
+  /* versão 3 das vozes: volta para a escolha automática da melhor voz disponível */
+  if(cfg.voiceV!==3){cfg.voice='';cfg.voiceV=3;cameFromOld=Object.keys(had).length>0}
+  cfg.vol=clamp(+cfg.vol||0,0,100);cfg.voiceVol=clamp(+cfg.voiceVol||150,50,250);
+  try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}
+}
+
+/* ---------- o que é compartilhado com todos (o envio em si fica com a nuvem ativa) ---------- */
+const SHARED=['station','sEvery','aEvery','xf','duck','rate','shuffle','hour','chime','autoOn','repeatPage','week','closeWarn','names','places','anns'],BINDS=[];
+const pick=()=>{const o={};for(const k of SHARED)o[k]=cfg[k];return o};
+let pushCfg=null,pushDelay=800,canWrite=true,lastSent='',sendT=0;
+let sharedOn=false,canUpload=false;   /* há biblioteca compartilhada? este computador pode enviar para ela? */
+function setSync(t){for(const id of ['sync1','sync2']){const el=$(id);if(el)el.textContent=t}}
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}};
+function save(){
+  persist();
+  if(!pushCfg||!canWrite)return;
+  clearTimeout(sendT);sendT=setTimeout(()=>{if(JSON.stringify(pick())!==lastSent)pushCfg()},pushDelay);
+}
+function applyRemote(d){
+  if(!d)return;
+  const ch={};
+  for(const k of SHARED){if(!(k in d))continue;let v=d[k];
+    if(k==='anns')v=fixAnns(v);else if(k==='week')v=fixWeek(v);else if(k==='closeWarn')v=fixCW(v);
+    else if(k==='names')v=fixList(v,40,30);else if(k==='places')v=fixList(v,20,40);
+    else if(typeof cfg[k]==='number'){v=+v;if(!isFinite(v))continue}
+    else if(typeof cfg[k]==='boolean')v=!!v;
+    else v=String(v).slice(0,80);
+    if(JSON.stringify(v)!==JSON.stringify(cfg[k])){cfg[k]=v;ch[k]=true}}
+  lastSent=JSON.stringify(pick());persist();
+  if(!Object.keys(ch).length)return;
+  if(ch.aEvery)nextAnnAt=Date.now()+cfg.aEvery*60000;
+  for(const [id,key] of BINDS){const el=$(id);if(el===document.activeElement)continue;el.type==='checkbox'?el.checked=!!cfg[key]:el.value=cfg[key]}
+  lbl();
+  if(ch.sEvery||ch.shuffle)rebuildQueue();
+  if(ch.week||ch.closeWarn)renderWeek();
+  if(ch.names||ch.places)renderPage();
+  if(ch.anns){const box=$('annList'),f=box.contains(document.activeElement)?document.activeElement:null;
+    if(f&&box.querySelectorAll('textarea').length===cfg.anns.length){cfg.anns.forEach((x,i)=>{const t=$('an'+i);if(t&&t!==f)t.value=x.t;const c=box.querySelector(`[data-on="${i}"]`);if(c)c.checked=x.on})}else renderAnns()}
+  renderNow();
+}
+
+/* ---------- histórico do dia ---------- */
+const dayKey='radio-loja-hist-'+new Date().toDateString();
+let hist=[];try{hist=JSON.parse(localStorage.getItem(dayKey)||'[]')}catch(e){}
+/* primeira vez nesta versão: se algo tocou há pouco, a rádio estava ligada e tenta voltar sozinha */
+if(cameFromOld&&hist[0]&&Date.now()-hist[0].at<12*60000){cfg.wantOn=true;try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}}
+function logHist(kind,title,artist){hist.unshift({at:Date.now(),kind,title,artist:artist||''});hist=hist.slice(0,150);try{localStorage.setItem(dayKey,JSON.stringify(hist))}catch(e){}renderHist()}
+
+/* ---------- aviso rápido e confirmação ---------- */
+let toastT=0,toastFn=null;
+function toast(t,btn,fn,ms){$('toastTxt').textContent=t;const b=$('toastBtn');b.hidden=!btn;b.textContent=btn||'';toastFn=fn||null;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},ms||(btn?7000:4500))}
+$('toastBtn').onclick=()=>{const f=toastFn;$('toast').hidden=true;f&&f()};
+function ask(title,text,yes){return new Promise(res=>{
+  const d=$('ask');$('askT').textContent=title;$('askP').textContent=text;$('askYes').textContent=yes||'Confirmar';
+  const fin=v=>{try{d.close()}catch(e){d.removeAttribute('open')}$('askYes').onclick=$('askNo').onclick=d.oncancel=null;res(v)};
+  $('askYes').onclick=()=>fin(true);$('askNo').onclick=()=>fin(false);d.oncancel=e=>{e.preventDefault();fin(false)};
+  try{d.showModal()}catch(e){d.setAttribute('open','')}})}
+
+/* ================= biblioteca, fila e motor de som ================= */
+let songs=[],spots=[],localItems=[];const cloudMap=new Map();
+const lib=k=>k==='song'?songs:spots;
+const sortLib=L=>L.sort((a,b)=>ttl(a).localeCompare(ttl(b),'pt'));
+function rebuildLib(){const all=[...cloudMap.values(),...localItems];songs=sortLib(all.filter(x=>x.kind==='song'));spots=sortLib(all.filter(x=>x.kind!=='song'))}
+const findItem=id=>songs.find(s=>s.id===id)||spots.find(s=>s.id===id);
+const fkey=(n,z)=>n+'|'+z;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- fila ---------- */
+const QN=8;let queue=[],qk=0,since=0;const gen={since:0,spot:0,seq:0,recent:[]};
+function genNext(){
+  if(spots.length&&(gen.since>=cfg.sEvery||!songs.length)){gen.since=0;return spots[gen.spot++%spots.length]}
+  if(!songs.length)return null;let s;
+  if(!cfg.shuffle)s=songs[gen.seq++%songs.length];
+  else{const pool=songs.filter(x=>!gen.recent.includes(x.id)),from=pool.length?pool:songs;s=from[Math.floor(Math.random()*from.length)];gen.recent.push(s.id);while(gen.recent.length>Math.min(12,Math.floor(songs.length*.6)))gen.recent.shift()}
+  gen.since++;return s;
+}
+function fillQueue(){while(queue.length<QN){const it=genNext();if(!it)break;queue.push({it,k:++qk})}}
+function rebuildQueue(){queue=queue.filter(q=>q.manual&&lib(q.it.kind).includes(q.it));gen.since=since+queue.filter(q=>q.it.kind==='song').length;gen.recent=[];fillQueue();renderQueue()}
+
+/* ---------- motor de som ----------
+   decks e botoneira → mix → volume (vai além de 100%) → limitador → corte suave → caixas
+   a voz e o sinal entram no mesmo mix, então também ganham o reforço */
+let ctx=null,mix,pre,lim,clipN,bus,cartG,cartTrim,voiceG,chimeG,anL,anR,decks=[],cur=0,status='off',current=null,fading=false,cartA=null,cartItem=null,nextAnnAt=0,annIdx=0;
+const duckers=new Set();let duckDeep=false;
+const volGain=v=>v<=0?0:2.6*Math.pow(v/100,2.2);
+const dbGain=d=>Math.pow(10,d/20);
+const trimOf=it=>cfg.level&&it&&typeof it.gain==='number'?dbGain(clamp(it.gain,-9,14)):1;
+function softCurve(){const n=2049,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1,a=Math.abs(x);c[i]=Math.sign(x)*(a<=.8?a:.8+.2*Math.tanh((a-.8)/.2))}return c}
+function setupAudio(){
+  if(ctx)return true;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  try{ctx=new AC({latencyHint:'playback'})}catch(e){try{ctx=new AC()}catch(e2){ctx=null;toast('Este navegador não consegue tocar áudio. Use o Chrome ou o Edge atualizados.');return false}}
+  mix=ctx.createGain();pre=ctx.createGain();bus=ctx.createGain();cartG=ctx.createGain();cartTrim=ctx.createGain();voiceG=ctx.createGain();chimeG=ctx.createGain();
+  lim=ctx.createDynamicsCompressor();lim.threshold.value=-5;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.2;
+  clipN=ctx.createWaveShaper();clipN.curve=softCurve();clipN.oversample='2x';
+  bus.connect(mix);cartTrim.connect(cartG);cartG.connect(mix);voiceG.connect(mix);chimeG.connect(mix);
+  mix.connect(pre);pre.connect(lim);lim.connect(clipN);clipN.connect(ctx.destination);
+  pre.gain.value=volGain(cfg.vol);voiceG.gain.value=cfg.voiceVol/100;
+  const sp=ctx.createChannelSplitter(2);anL=ctx.createAnalyser();anR=ctx.createAnalyser();anL.fftSize=anR.fftSize=1024;clipN.connect(sp);sp.connect(anL,0);sp.connect(anR,1);
+  for(let i=0;i<2;i++){
+    const a=new Audio();a.preload='auto';const trim=ctx.createGain(),g=ctx.createGain();ctx.createMediaElementSource(a).connect(trim);trim.connect(g);g.connect(bus);
+    const d={a,g,trim,item:null,url:null};
+    a.addEventListener('ended',()=>{if(decks[cur]===d&&status==='on'&&!fading)advance(0.2)});
+    a.addEventListener('error',()=>{if(decks[cur]!==d||status!=='on'||!d.item)return;
+      const it=d.item,fresh=it.cloud&&it.added&&Date.now()-it.added<6*60000;
+      if(badN<2)toast(fresh?`“${ttl(it)}” ainda está sendo publicada para todos. A rádio passou para a próxima.`:`Não foi possível tocar “${ttl(it)}”: o arquivo não abriu neste navegador. A rádio passou para a próxima.`);trouble()});
+    decks.push(d)}
+  cartA=new Audio();ctx.createMediaElementSource(cartA).connect(cartTrim);cartA.addEventListener('ended',stopCart);cartA.addEventListener('error',stopCart);
+  return true;
+}
+/* faixa que não abre ou trava: passa para a próxima; se várias falharem em seguida (internet fora), tenta com calma */
+let badN=0,lastProg=0,lastPos=-1,troubleT=0;
+function trouble(){
+  badN++;clearTimeout(troubleT);
+  if(badN===4)toast('Os áudios não estão abrindo; pode ser a internet. A rádio continua tentando sozinha.',null,null,20000);
+  troubleT=setTimeout(()=>{if(status==='on')advance(0.1)},badN<4?120:15000);
+}
+function ramp(g,v,s){const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+s)}
+function duck(k,on){on?duckers.add(k):duckers.delete(k);if(ctx)ramp(bus,duckers.size?(duckDeep?Math.min(cfg.duck,8):cfg.duck)/100:1,on?.5:1.2)}
+function load(d,item,fadeIn){
+  if(d.url)URL.revokeObjectURL(d.url);d.item=item;d.url=item.blob?URL.createObjectURL(item.blob):null;d.a.src=d.url||item.url;
+  const t=ctx.currentTime;d.trim.gain.cancelScheduledValues(t);d.trim.gain.setValueAtTime(trimOf(item),t);
+  d.g.gain.cancelScheduledValues(t);d.g.gain.setValueAtTime(fadeIn?0:1,t);if(fadeIn)d.g.gain.linearRampToValueAtTime(1,t+fadeIn);
+  d.a.play().catch(e=>{if(e&&e.name==='NotAllowedError'&&decks[cur]===d&&status==='on'){status='paused';renderNow();needClick()}});
+  current=item;since=item.kind==='spot'?0:since+1;lastProg=Date.now();lastPos=-1;
+  logHist(item.kind,ttl(item),item.artist);$('live').textContent=(item.kind==='spot'?'Vinheta no ar: ':'Tocando agora: ')+ttl(item)+(item.artist?', de '+item.artist:'');
+  renderNow();renderQueue();mediaMeta();warm();
+}
+function advance(fade,forced){
+  let item=forced;if(!item){const q=queue.shift();item=q&&q.it;fillQueue()}
+  if(!item){stop();toast('A fila acabou. Adicione músicas para continuar.');return}
+  const old=decks[cur];cur=1-cur;fading=true;ramp(old.g,0,fade);
+  setTimeout(()=>{old.a.pause();fading=false},fade*1000+80);
+  load(decks[cur],item,item.kind==='song'?fade:0.05);
+}
+function setWant(v){if(cfg.wantOn!==v){cfg.wantOn=v;persist()}}
+function start(){
+  if(!songs.length&&!spots.length){toast('Adicione pelo menos uma música para ligar a rádio.');selectWork('w-s');return false}
+  if(!setupAudio())return false;try{ctx.resume()}catch(e){}
+  if(nextAnnAt<Date.now())nextAnnAt=Date.now()+cfg.aEvery*60000;
+  setWant(true);wake(true);preloadVoice();
+  const d=decks[cur];
+  if(status==='paused'&&d.item&&!d.a.ended){status='on';d.a.play().catch(()=>{});renderNow();mediaMeta();return true}
+  status='on';if(!queue.length)fillQueue();advance(0.1);return true;
+}
+function pause(){status='paused';decks[cur].a.pause();setWant(false);wake(false);renderNow();mediaMeta()}
+function stop(fade){
+  setWant(false);wake(false);
+  if(!ctx){status='off';renderNow();return}
+  const d=decks[cur];status='off';
+  if(fade){ramp(d.g,0,fade);setTimeout(()=>{if(status==='off')d.a.pause()},fade*1000+80)}else decks.forEach(x=>x.a.pause());
+  stopSpeech();stopCart();duckers.clear();ramp(bus,1,.3);current=null;renderNow();mediaMeta();
+}
+/* o navegador só libera o som depois de um clique: pede o clique e liga sozinho quando ele vier */
+let clickArmed=false;
+function needClick(){
+  toast('Clique em qualquer lugar da página para a rádio voltar a tocar.',null,null,3600000);
+  if(clickArmed)return;clickArmed=true;
+  const go=()=>{clickArmed=false;document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);$('toast').hidden=true;if(status!=='on')setTimeout(()=>{if(status!=='on')start()},0)};
+  document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);
+}
+function tryAutoStart(){
+  if(status==='on')return;if(!start())return;
+  setTimeout(()=>{if(status==='on'&&ctx&&ctx.state!=='running'){status='paused';try{decks[cur].a.pause()}catch(e){}renderNow();needClick()}},1500);
+}
+$('play').onclick=()=>{status==='on'?pause():start()};
+$('skip').onclick=()=>{if(status==='on')advance(Math.min(1.5,cfg.xf||.2));else toast('Ligue a rádio para pular músicas.')};
+function showVol(){$('volV').textContent=cfg.vol+'%'}
+$('vol').value=cfg.vol;showVol();
+$('vol').oninput=e=>{cfg.vol=+e.target.value;persist();showVol();if(ctx)pre.gain.setTargetAtTime(volGain(cfg.vol),ctx.currentTime,.05)};
+
+/* botoneira: toca por cima */
+function playCart(it){
+  if(!setupAudio())return;try{ctx.resume()}catch(e){}
+  if(cartItem===it){stopCart();return}
+  if(cartA.src&&cartA.src.startsWith('blob:'))URL.revokeObjectURL(cartA.src);
+  cartItem=it;cartA.src=it.blob?URL.createObjectURL(it.blob):it.url;cartA.currentTime=0;cartTrim.gain.value=trimOf(it);duck('cart',true);
+  cartA.play().then(()=>logHist('spot',ttl(it),'Botoneira')).catch(e=>{stopCart();if(e&&e.name==='NotAllowedError')toast('O navegador bloqueou o som. Clique na página e tente de novo.')});
+  ensureGain(it);renderCarts();
+}
+function stopCart(){if(cartA){cartA.pause()}cartItem=null;if(ctx)duck('cart',false);renderCarts()}
+
+/* ---------- nivelar o volume: mede cada faixa uma vez (parecido com LUFS) e guarda o ajuste ---------- */
+const LOUD_TARGET=-12;
+let gainCache={};try{gainCache=JSON.parse(localStorage.getItem('radio-ganhos')||'{}')||{}}catch(e){}
+async function measure(ab){
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const buf=await new OC(2,1,22050).decodeAudioData(ab);
+  const oc=new OC(buf.numberOfChannels,buf.length,buf.sampleRate),src=oc.createBufferSource();src.buffer=buf;
+  const hs=oc.createBiquadFilter();hs.type='highshelf';hs.frequency.value=1500;hs.gain.value=4;
+  const hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;hp.Q.value=.5;
+  src.connect(hs);hs.connect(hp);hp.connect(oc.destination);src.start();
+  const k=await oc.startRendering(),n=k.length,ch=k.numberOfChannels,blk=Math.round(k.sampleRate*.4),hop=blk>>1,data=[];
+  for(let c=0;c<ch;c++)data.push(k.getChannelData(c));
+  const ms=[];
+  for(let i=0;i+blk<=n;i+=hop){let s=0;for(let c=0;c<ch;c++){const d=data[c];let q=0;for(let j=i;j<i+blk;j++)q+=d[j]*d[j];s+=q/blk}ms.push(ch===1?s*2:s)}
+  const L=x=>-0.691+10*Math.log10(x),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  let g=ms.filter(x=>x>0&&L(x)>-70);
+  if(!g.length)return{gain:0,dur:buf.duration,lufs:-70};
+  const rel=L(avg(g))-10;g=g.filter(x=>L(x)>rel);
+  const lufs=L(avg(g));
+  return{gain:Math.round(clamp(LOUD_TARGET-lufs,-9,14)*10)/10,dur:buf.duration,lufs};
+}
+let swOn=false;const ACACHE='radio-audio-v1';
+async function fetchAudio(url){   /* bytes de um arquivo compartilhado; guarda cópia para tocar sem internet quando dá */
+  try{
+    let c=null;if(swOn){try{c=await caches.open(ACACHE);const hit=await c.match(url);if(hit)return await hit.arrayBuffer()}catch(e){c=null}}
+    const r=await fetch(url);if(!r.ok)return null;
+    if(c){try{await c.put(url,r.clone())}catch(e){}}
+    return await r.arrayBuffer();
+  }catch(e){return null}
+}
+const gainJobs=new Set();
+async function ensureGain(it){
+  if(!cfg.level||!it||typeof it.gain==='number'||it.noGain||gainJobs.has(it.id))return;
+  gainJobs.add(it.id);
+  try{
+    let ab=null;
+    if(it.blob){if(it.blob.size>40e6){it.noGain=true;return}ab=await it.blob.arrayBuffer()}
+    else{if(it.size>40e6){it.noGain=true;return}ab=await fetchAudio(it.url);if(!ab)return}
+    const m=await measure(ab);it.gain=m.gain;if(!it.dur&&m.dur)it.dur=m.dur;
+    if(it.cloud){gainCache[it.id]=it.gain;try{localStorage.setItem('radio-ganhos',JSON.stringify(gainCache))}catch(e){}if(saveGain)saveGain(it)}else dbPut(it);
+    if(ctx){for(const d of decks)if(d.item===it)d.trim.gain.setTargetAtTime(trimOf(it),ctx.currentTime,1.2);if(cartItem===it)cartTrim.gain.setTargetAtTime(trimOf(it),ctx.currentTime,.5)}
+  }catch(e){it.noGain=true}finally{gainJobs.delete(it.id)}
+}
+let saveGain=null,warming=false;
+async function warm(){   /* prepara a faixa atual e as duas próximas: mede o volume e guarda para uso sem internet */
+  if(warming)return;warming=true;
+  try{for(const it of [current,...queue.slice(0,2).map(q=>q.it)]){
+    if(!it)continue;
+    if(typeof it.gain!=='number')await ensureGain(it);
+    else if(swOn&&it.cloud&&!it.blob){try{const c=await caches.open(ACACHE);if(!(await c.match(it.url))){const r=await fetch(it.url);if(r.ok)await c.put(it.url,r)}}catch(e){}}
+  }}finally{warming=false}
+}
+function relevel(){if(!ctx)return;for(const d of decks)if(d.item)d.trim.gain.setTargetAtTime(trimOf(d.item),ctx.currentTime,.4);if(cartItem)cartTrim.gain.setTargetAtTime(trimOf(cartItem),ctx.currentTime,.4);if(cfg.level)warm()}
+
+/* ---------- tela ligada e teclas de mídia ---------- */
+let wl=null;
+async function wake(on){try{if(on){if('wakeLock' in navigator&&!wl&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(wl){const w=wl;wl=null;await w.release()}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&status==='on')wake(true)});
+function mediaMeta(){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;
+  navigator.mediaSession.metadata=new MediaMetadata({title:current?ttl(current):cfg.station,artist:current&&current.artist||cfg.station,album:cfg.station,artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  navigator.mediaSession.playbackState=status==='on'?'playing':'paused'}catch(e){}}
+try{navigator.mediaSession.setActionHandler('play',()=>{if(status!=='on')start()});navigator.mediaSession.setActionHandler('pause',()=>{if(status==='on')pause()});navigator.mediaSession.setActionHandler('nexttrack',()=>$('skip').click())}catch(e){}
+
+/* ================= voz: motores, fila de fala, chamadas e recado gravado ================= */
+let speaking=false,speakQ=[],curJob=null,speechGen=0,tts=null,voiceSrc=null,lastVoiceErr='';
+const warned=new Set();
+
+function chime(){return new Promise(r=>{if(!ctx)return r();const t=ctx.currentTime+.02;
+  [[784,0],[523.25,.34]].forEach(([f,o])=>{const os=ctx.createOscillator(),g=ctx.createGain();os.type='sine';os.frequency.value=f;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.3,t+o+.02);g.gain.exponentialRampToValueAtTime(.001,t+o+.7);os.connect(g);g.connect(chimeG);os.start(t+o);os.stop(t+o+.75)});
+  setTimeout(r,1050)})}
+
+/* ---------- vozes do navegador ---------- */
+function bAll(){try{return speechSynthesis.getVoices()||[]}catch(e){return[]}}
+const isNat=v=>/natural|neural/i.test(v.name);
+const isRobot=v=>(/^Microsoft /i.test(v.name)&&!/online|natural/i.test(v.name))||/espeak/i.test(v.name);
+const bScore=v=>(isNat(v)?100:0)+(/online/i.test(v.name)?20:0)+(/pt[-_]BR/i.test(v.lang)?10:0)+(/google/i.test(v.name)?6:0)+(/francisca/i.test(v.name)?3:/thalita/i.test(v.name)?2:0)-(isRobot(v)?20:0)-(/multilingual/i.test(v.name)?1:0);
+function ptVoices(){return bAll().filter(v=>/^pt/i.test(v.lang)).sort((x,y)=>bScore(y)-bScore(x))}
+function bName(v){
+  if(/^Google/i.test(v.name))return'Google';
+  let n=v.name.replace(/^Microsoft\s+/i,'').replace(/\s*Online\s*\(Natural\)/i,'').replace(/\s*[-–]\s*Portugu.*$/i,'').replace(/\s*\(.*?\)\s*$/,'').trim();
+  return n.replace(/Multilingual$/i,' (multilíngue)')||v.name}
+function bDesc(v){const pt=/pt[-_]PT/i.test(v.lang)?' Sotaque de Portugal.':'';
+  if(isNat(v))return'Muito natural, do Microsoft Edge. Precisa de internet e fala no volume do Windows.'+pt;
+  if(/^Google/i.test(v.name))return'Comum, do Chrome. Precisa de internet e fala no volume do Windows.'+pt;
+  if(isRobot(v))return'Robótica, do Windows.'+pt;return'Voz deste aparelho.'+pt}
+function chunks(text){   /* frases curtas: o Chrome corta falas longas */
+  const out=[];for(const s of (text.replace(/\s+/g,' ').match(/[^.!?…;:]+[.!?…;:]*\s*/g)||[text])){let t=s.trim();
+    while(t.length>160){let i=t.lastIndexOf(',',160);if(i<50)i=t.lastIndexOf(' ',160);if(i<1)i=160;out.push(t.slice(0,i+1).trim());t=t.slice(i+1).trim()}
+    if(t)out.push(t)}
+  return out}
+async function waitVoices(ms){if(bAll().length)return;await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};try{speechSynthesis.addEventListener('voiceschanged',f,{once:true})}catch(e){}setTimeout(f,ms)})}
+async function sayBrowser(text,bv,alive){
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
+  await waitVoices(1200);
+  const v=(bv&&bAll().find(x=>x.name===bv.name))||ptVoices()[0]||null;
+  if(!v&&bAll().length)return false;                       /* há vozes, mas nenhuma em português */
+  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await sleep(150)}}catch(e){}
+  for(const p of chunks(text)){
+    if(!alive())return true;
+    const ok=await new Promise(res=>{
+      let u;try{u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'pt-BR';if(v)u.voice=v;u.rate=clamp(cfg.rate/100,.5,2);u.volume=1}catch(e){return res(false)}
+      let started=false,done=false;const fin=x=>{if(done)return;done=true;clearTimeout(t1);clearTimeout(t2);res(x)};
+      u.onstart=()=>{started=true};u.onend=()=>fin(true);u.onerror=()=>fin(started||!alive());
+      const t1=setTimeout(()=>{if(!started){try{speechSynthesis.cancel()}catch(e){}fin(false)}},v&&v.localService?2500:5000);
+      const t2=setTimeout(()=>fin(started),Math.max(14000,p.length*220));
+      try{speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){fin(false)}
+    });
+    if(!ok)return false;
+  }
+  return true;
+}
+
+/* ---------- voz do Claude (só dentro do Claude) ---------- */
+async function sayClaude(text,alive){
+  if(!tts||document.hidden)return false;
+  try{
+    await Promise.race([tts.speak(text,{language:'pt-BR',rate:clamp(cfg.rate/100,.7,1.5)}),new Promise((_,rej)=>setTimeout(()=>rej({code:'demora'}),20000+text.length*220))]);
+    return true;
+  }catch(e){const c=e&&e.code,why=e&&e.reason||'';
+    if(!alive())return true;
+    if(c==='stopped'&&/viewer_stopped|^stopped$/.test(why)){stopSpeech();return true}   /* a pessoa mandou parar */
+    if(c==='not_granted')lastVoiceErr='A voz do Claude está desligada nas permissões desta página.';
+    else if(c==='rate_limited')lastVoiceErr='A voz do Claude atingiu o limite de uso por agora.';
+    else if(c==='demora'){try{tts.stop().catch(()=>{})}catch(_){}}
+    return false}
+}
+
+/* ---------- voz embutida (Piper): roda no próprio navegador, num processo separado ---------- */
+const PIPER_CDN=Object.assign({ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/',ph:'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize',hf:'https://huggingface.co/rhasspy/piper-voices/resolve/'},{});
+const PIPER_VOICES=[
+  {id:'faber',name:'Faber',rev:'v1.0.0',path:'pt/pt_BR/faber/medium/pt_BR-faber-medium',mb:63},
+  {id:'cadu',name:'Cadu',rev:'main',path:'pt/pt_BR/cadu/medium/pt_BR-cadu-medium',mb:63},
+  {id:'jeff',name:'Jeff',rev:'main',path:'pt/pt_BR/jeff/medium/pt_BR-jeff-medium',mb:63}];
+function piperWorker(CDN){
+  importScripts(CDN.ort+'ort.wasm.min.js',CDN.ph+'.js');
+  ort.env.wasm.wasmPaths=CDN.ort;ort.env.wasm.numThreads=1;
+  const CACHE='radio-voz-v1',sess={},conf={};let phW=null,phD=null;
+  async function get(url,onp,size){
+    let c=null;try{c=await caches.open(CACHE);const hit=await c.match(url);if(hit)return await hit.arrayBuffer()}catch(e){c=null}
+    const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+    const total=+r.headers.get('Content-Length')||size||0;let buf;
+    if(r.body&&onp){const rd=r.body.getReader(),parts=[];let n=0;for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);n+=x.value.length;onp(n,total)}
+      const u=new Uint8Array(n);let o=0;for(const p of parts){u.set(p,o);o+=p.length}buf=u.buffer}
+    else buf=await r.arrayBuffer();
+    try{if(c)await c.put(url,new Response(buf,{headers:{'Content-Type':'application/octet-stream','Content-Length':String(buf.byteLength)}}))}catch(e){}
+    return buf;
+  }
+  const DS=18077249;   /* tamanho do pacote de pronúncia, para a barra de progresso */
+  async function phFiles(onp){if(!phD)phD=await get(CDN.ph+'.data',onp,DS);if(!phW)phW=await get(CDN.ph+'.wasm')}
+  async function phon(text,voice){
+    await phFiles();
+    let out=null;
+    const m=await createPiperPhonemize({wasmBinary:phW,getPreloadedPackage:()=>phD,print:l=>{try{const j=JSON.parse(l);if(j&&j.phonemes)out=j}catch(e){}},printErr:()=>{},
+      locateFile:u=>u.endsWith('.wasm')?CDN.ph+'.wasm':u.endsWith('.data')?CDN.ph+'.data':u});
+    try{m.callMain(['-l',voice,'--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data'])}catch(e){}
+    if(!out)throw new Error('fonemas');
+    return out.phonemes;
+  }
+  function toIds(ph,map){   /* mesma regra do Piper: início, pausa entre fonemas, fim; frases em sequência */
+    const P=map['_'][0],B=map['^'][0],E=map['$'][0],END='.!?',ids=[B,P];
+    for(let i=0;i<ph.length;i++){const p=ph[i],m=map[p];
+      if(m){for(const x of m)ids.push(x);ids.push(P)}
+      if(END.includes(p)&&i<ph.length-1&&!END.includes(ph[i+1]))ids.push(E,B,P)}
+    ids.push(E);return ids;
+  }
+  async function load(v,onp){
+    if(sess[v.id])return;
+    const all=DS+(v.size||0);
+    conf[v.id]=JSON.parse(new TextDecoder().decode(await get(v.url+'.onnx.json')));
+    await phFiles(onp&&(n=>onp(n,all)));
+    const mb=await get(v.url+'.onnx',onp&&((n,t)=>onp(DS+n,DS+(t||v.size||0))),v.size);
+    sess[v.id]=await ort.InferenceSession.create(mb,{executionProviders:['wasm']});
+  }
+  async function synth(v,text,rate){
+    await load(v);const c=conf[v.id],s=sess[v.id];
+    const ph=await phon(text,(c.espeak&&c.espeak.voice)||'pt-br'),ids=toIds(ph,c.phoneme_id_map);
+    const inf=c.inference||{},sc=[inf.noise_scale??.667,(inf.length_scale??1)/rate,inf.noise_w??.8];
+    const feeds={input:new ort.Tensor('int64',BigInt64Array.from(ids,x=>BigInt(x)),[1,ids.length]),input_lengths:new ort.Tensor('int64',BigInt64Array.from([BigInt(ids.length)]),[1]),scales:new ort.Tensor('float32',Float32Array.from(sc),[3])};
+    if(s.inputNames.includes('sid'))feeds.sid=new ort.Tensor('int64',BigInt64Array.from([BigInt(0)]),[1]);
+    const out=await s.run(feeds),o=out[s.outputNames[0]];
+    return{pcm:Float32Array.from(o.data),sr:(c.audio&&c.audio.sample_rate)||22050,ids:ids.length};
+  }
+  self.onmessage=async e=>{const m=e.data;try{
+    if(m.op==='load'){await load(m.v,(n,t)=>postMessage({id:m.id,prog:[n,t]}));await phon('olá','pt-br');postMessage({id:m.id,ok:true})}
+    else if(m.op==='synth'){const r=await synth(m.v,m.text,m.rate);postMessage({id:m.id,ok:true,pcm:r.pcm,sr:r.sr,ids:r.ids},[r.pcm.buffer])}
+    else if(m.op==='has'){let h=false;try{const c=await caches.open(CACHE);h=!!(await c.match(m.v.url+'.onnx'))}catch(_){}postMessage({id:m.id,ok:true,has:h})}
+  }catch(err){postMessage({id:m.id,ok:false,err:String(err&&err.message||err)})}};
+}
+const piper={
+  can:!IN_CLAUDE&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined'&&/^https?:$/.test(location.protocol),
+  w:null,seq:0,pend:new Map(),st:{},pr:{},ld:{},fails:0,
+  worker(){
+    if(this.w)return this.w;
+    const src='('+piperWorker.toString()+')('+JSON.stringify(PIPER_CDN)+')';
+    const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    w.onmessage=e=>{const m=e.data,p=this.pend.get(m.id);if(!p)return;if(m.prog){p.onp&&p.onp(m.prog[0],m.prog[1]);return}this.pend.delete(m.id);m.ok?p.res(m):p.rej(new Error(m.err||'voz'))};
+    w.onerror=e=>{try{e.preventDefault()}catch(_){}for(const p of this.pend.values())p.rej(new Error('voz'));this.pend.clear();this.w=null;try{w.terminate()}catch(_){}
+      if(++this.fails>=2){this.can=false;renderVoices()}};
+    return this.w=w},
+  call(msg,onp,ms){return new Promise((res,rej)=>{
+    const id=++this.seq;let t=0;if(ms)t=setTimeout(()=>{if(this.pend.delete(id))rej(new Error('demora'))},ms);
+    this.pend.set(id,{res:x=>{clearTimeout(t);res(x)},rej:x=>{clearTimeout(t);rej(x)},onp});
+    try{this.worker().postMessage(Object.assign({},msg,{id}))}catch(e){this.pend.delete(id);clearTimeout(t);rej(e)}})},
+  ref(p){return{id:p.id,url:PIPER_CDN.hf+p.rev+'/'+p.path,size:p.mb*1e6}},
+  load(p){   /* baixa (uma vez) e prepara a voz */
+    if(this.st[p.id]==='ready')return Promise.resolve(true);
+    if(this.ld[p.id])return this.ld[p.id];
+    this.st[p.id]='loading';this.pr[p.id]=0;renderVoices();
+    return this.ld[p.id]=this.call({op:'load',v:this.ref(p)},(n,t)=>{this.pr[p.id]=t?Math.min(1,n/t):0;voiceProg(p.id)})
+      .then(()=>{this.st[p.id]='ready';delete this.ld[p.id];renderVoices();return true})
+      .catch(()=>{this.st[p.id]='error';delete this.ld[p.id];renderVoices();return false})},
+  async audio(p,text){   /* fala pronta: do que já foi guardado, ou criada agora */
+    const k=['p',p.id,cfg.rate,text].join('|'),hit=await vGet(k);
+    if(hit&&hit.pcm)return{pcm:new Float32Array(hit.pcm),sr:hit.sr};
+    const r=await this.call({op:'synth',v:this.ref(p),text,rate:cfg.rate/100},null,9000+text.length*150);
+    vPut({k,pcm:r.pcm.buffer.slice(0),sr:r.sr,at:Date.now()});
+    return{pcm:r.pcm,sr:r.sr}},
+  async probe(){   /* quais vozes já estão baixadas neste navegador */
+    if(!this.can)return;
+    for(const p of PIPER_VOICES){try{const r=await this.call({op:'has',v:this.ref(p)},null,15000);if(r.has&&!this.st[p.id])this.st[p.id]='cached'}catch(e){break}}
+    renderVoices();const a=activeVoice();if(a&&a.kind==='piper'&&this.st[a.pv.id]==='cached')this.load(a.pv)}
+};
+function normSpeech(d){let s=0,n=0,pk=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a;if(a>.012){s+=a*a;n++}}if(!n||!pk)return 1;return Math.min(12,.2/Math.sqrt(s/n),1.5/pk)}
+function playPcm(pcm,sr,alive){return new Promise(res=>{
+  if(!ctx||!pcm||!pcm.length)return res(false);
+  const g=normSpeech(pcm),buf=ctx.createBuffer(1,pcm.length,sr),d=buf.getChannelData(0);for(let i=0;i<pcm.length;i++)d[i]=pcm[i]*g;
+  const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceG);voiceSrc=s;
+  s.onended=()=>{if(voiceSrc===s)voiceSrc=null;res(true)};
+  try{s.start()}catch(e){res(false)}})}
+async function sayPiper(text,p,prep,wait,alive){
+  if(!piper.can)return false;
+  if(piper.st[p.id]!=='ready'){const l=piper.load(p);if(!wait)return false;if(!(await l))return false}
+  try{const a=prep?await prep:await piper.audio(p,text);if(!a)return false;if(!alive())return true;return await playPcm(a.pcm,a.sr,alive)}catch(e){return false}
+}
+
+/* ---------- lista de vozes e escolha ---------- */
+function voiceList(){
+  const L=[],pt=ptVoices();
+  if(piper.can)for(const p of PIPER_VOICES)L.push({id:'piper:'+p.id,kind:'piper',name:p.name,desc:`Natural, embutida na rádio: fala no volume da rádio, o mais alto. Baixa ${p.mb} MB na primeira vez e depois funciona até sem internet.`,nat:true,pv:p});
+  for(const v of pt.filter(isNat))L.push({id:'b:'+v.name,kind:'browser',name:bName(v),desc:bDesc(v),nat:true,bv:v});
+  if(tts)L.push({id:'claude',kind:'claude',name:'Voz do Claude',desc:'Natural. Fala com a conta do Claude conectada e a rádio à vista na tela, no volume do computador.',nat:true});
+  for(const v of pt.filter(v=>!isNat(v)))L.push({id:'b:'+v.name,kind:'browser',name:bName(v),desc:bDesc(v),nat:false,bv:v});
+  return L;
+}
+const autoVoice=L=>L.find(v=>v.kind==='piper')||L.find(v=>v.kind==='browser'&&v.nat)||L.find(v=>v.kind==='claude')||L.find(v=>v.kind==='browser'&&!isRobot(v.bv))||L[0]||null;
+function activeVoice(L){L=L||voiceList();return L.find(v=>v.id===cfg.voice)||autoVoice(L)}
+function preloadVoice(){const a=activeVoice();if(a&&a.kind==='piper'&&piper.st[a.pv.id]!=='ready')piper.load(a.pv)}
+
+/* ---------- fila de fala ---------- */
+function speak(text,label,o){
+  o=o||{};text=String(text||'').replace(/\s+/g,' ').trim();if(!text&&!o.pcm)return;
+  const job={text,label:label||text.slice(0,70)+(text.length>70?'…':''),kind:o.kind||'ann',repeat:o.repeat||1,voice:o.voice||null,wait:!!o.wait,pcm:o.pcm||null,sr:o.sr||0,then:o.then||null};
+  if(o.front){if(speaking&&curJob&&curJob.kind==='ann'){const rest=speakQ.slice();stopSpeech();speakQ=rest}speakQ.unshift(job)}else speakQ.push(job);
+  runSpeech();
+}
+async function runSpeech(){
+  if(speaking)return;
+  if(!setupAudio()){speakQ=[];return}
+  speaking=true;const my=speechGen,alive=()=>my===speechGen;
+  try{ctx.resume()}catch(e){}
+  try{
+    while(speakQ.length&&alive()){
+      const job=curJob=speakQ.shift();
+      duckDeep=false;duck('speech',true);renderNow();
+      logHist('ann',job.label,job.kind==='page'?'Chamada':job.kind==='rec'?'Recado gravado':job.kind==='test'?'Teste de voz':'Anúncio falado');
+      $('live').textContent=(job.kind==='page'?'Chamada: ':job.kind==='rec'?'Recado gravado no ar.':'Anúncio: ')+job.text;
+      let ok=false;
+      try{
+        const L=voiceList(),first=job.voice?L.find(v=>v.id===job.voice)||null:activeVoice(L);
+        const prep=!job.pcm&&first&&first.kind==='piper'&&piper.st[first.pv.id]==='ready'?piper.audio(first.pv,job.text).catch(()=>null):null;
+        await sleep(450);
+        if(alive()&&(cfg.chime||job.kind==='page'||job.kind==='rec'))await chime();
+        ok=true;
+        for(let i=0;i<job.repeat&&ok&&alive();i++){
+          if(i)await sleep(650);
+          ok=job.pcm?await playPcm(job.pcm,job.sr,alive):await sayWith(job,L,first,i?null:prep,alive)}
+      }catch(e){ok=false}
+      if(!alive())return;
+      if(!ok)voiceFailed(job);else if(job.then)try{job.then()}catch(e){}
+      duckDeep=false;duck('speech',false);curJob=null;renderNow();
+      if(speakQ.length)await sleep(1100);
+    }
+  }finally{
+    if(alive()){speaking=false;curJob=null;duckDeep=false;duck('speech',false);renderNow()}
+  }
+}
+async function sayWith(job,L,first,prep,alive){
+  const order=[];if(first)order.push(first);
+  if(!job.voice)for(const v of [L.find(v=>v.kind==='browser'&&v.nat),L.find(v=>v.kind==='claude'),...L.filter(v=>v.kind==='piper'&&piper.st[v.pv.id]==='ready'),...L.filter(v=>v.kind==='browser'&&!v.nat)])if(v&&!order.includes(v))order.push(v);
+  for(const v of order){
+    if(!alive())return true;
+    let ok=false;
+    if(v.kind!=='piper'&&!duckDeep&&alive()){duckDeep=true;duck('speech',true)}   /* voz de fora da rádio: não dá para reforçar, então a música abaixa mais */
+    if(v.kind==='claude')ok=await sayClaude(job.text,alive);
+    else if(v.kind==='piper')ok=await sayPiper(job.text,v.pv,v===first?prep:null,job.wait,alive);
+    else ok=await sayBrowser(job.text,v.bv,alive);
+    if(ok){if(first&&v!==first&&alive())usedOther(first,v);return true}
+  }
+  if(!alive())return true;
+  /* nada falou: se a voz embutida ainda está baixando, espera por ela em vez de perder a chamada */
+  const pv=order.find(v=>v.kind==='piper'&&piper.st[v.pv.id]==='loading');
+  if(pv){toast(`Preparando a voz ${pv.name} (${Math.round((piper.pr[pv.pv.id]||0)*100)}%). A fala sai assim que terminar.`,null,null,15000);
+    if(duckDeep){duckDeep=false;duck('speech',true)}
+    return await sayPiper(job.text,pv.pv,null,true,alive)}
+  if(!L.length)return await sayBrowser(job.text,null,alive);   /* nenhuma voz listada: tenta a voz padrão do navegador */
+  return false;
+}
+function usedOther(first,v){
+  if(warned.has(first.id))return;warned.add(first.id);
+  if(first.kind==='piper'){const st=piper.st[first.pv.id];
+    toast(st==='loading'?`A voz ${first.name} ainda está baixando (${Math.round((piper.pr[first.pv.id]||0)*100)}%). Desta vez quem falou foi ${v.name}.`:`A voz ${first.name} não respondeu. Desta vez quem falou foi ${v.name}.`,null,null,8000)}
+  else if(first.kind==='claude')toast((lastVoiceErr||'A voz do Claude não respondeu.')+` Desta vez quem falou foi ${v.name}.`,null,null,9000);
+  else toast(`A voz ${first.name} não respondeu (ela precisa de internet). Desta vez quem falou foi ${v.name}.`,null,null,8000);
+}
+function voiceFailed(job){
+  if(job.kind==='rec'){toast('Não consegui tocar o recado. Grave de novo.');return}
+  const edge=/Edg\//.test(navigator.userAgent);
+  toast(IN_CLAUDE?'Nenhuma voz respondeu nesta janela. Abra a rádio pelo link no Chrome ou no Edge e tente de novo.':canMic?'Nenhuma voz respondeu neste navegador. Escolha outra voz em Ajustes, ou use Gravar recado para falar com a sua voz.':'Nenhuma voz respondeu neste navegador. '+(edge?'Escolha outra voz em Ajustes.':'Abra a rádio no Chrome ou no Edge.'),'Ver vozes',()=>selectWork('w-c'),12000);
+}
+function stopSpeech(){
+  speechGen++;speakQ=[];speaking=false;curJob=null;
+  try{tts&&tts.stop().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{voiceSrc&&voiceSrc.stop()}catch(e){}voiceSrc=null;
+  duckDeep=false;duck('speech',false);renderNow();
+}
+$('stopAnn').onclick=()=>{stopSpeech();toast('Voz interrompida.')};
+const onAnns=()=>cfg.anns.filter(a=>a.on&&a.t.trim());
+function sayNext(){const on=onAnns();if(!on.length){toast('Nenhum anúncio na rotação. Escreva um na aba Anúncios.');selectWork('w-a');return}const a=on[annIdx++%on.length];speak(a.t);nextAnnAt=Date.now()+cfg.aEvery*60000}
+$('annNow').onclick=sayNext;
+const SAMPLE=()=>'Olá! Esta é a voz dos anúncios da '+cfg.station+'. Atenção, clientes: aproveitem as ofertas de hoje.';
+
+/* ---------- chamar na loja ---------- */
+let pgSel='',pgEditing=false,pgRecent=[];try{pgRecent=fixList(JSON.parse(localStorage.getItem('radio-chamadas')||'[]'),6,240)}catch(e){}
+const isName=t=>t.length<=30&&t.split(/\s+/).length<=3&&!/[,.!?:;\d]/.test(t);
+const hasName=n=>cfg.names.some(x=>x.toLowerCase()===n.toLowerCase());
+function page(text,once){
+  text=String(text||'').replace(/\s+/g,' ').trim();if(!text)return;
+  speak(text,text,{kind:'page',front:true,repeat:once?1:(cfg.repeatPage?2:1)});
+  pgRecent=[text,...pgRecent.filter(x=>x!==text)].slice(0,5);try{localStorage.setItem('radio-chamadas',JSON.stringify(pgRecent))}catch(e){}
+  renderPage();
+}
+function offerName(n){if(!n||hasName(n)||cfg.names.length>=40)return;toast(`Guardar “${n}” nos nomes da equipe?`,'Guardar',()=>{if(!hasName(n)){cfg.names.push(n);save();renderPage()}},9000)}
+const toPlace=(who,place)=>/^(a|à|ao|aos|às|na|no|nas|nos|para|pra|em)\s/i.test(place)
+  ?(who?`${who}, por favor, compareça ${place}.`:`Atenção: um colaborador ${place}, por favor.`)
+  :(who?`${who}, por favor: ${place}.`:`Atenção, um colaborador: ${place}, por favor.`);
+$('pgForm').addEventListener('submit',e=>{e.preventDefault();
+  const t=$('pgText').value.replace(/\s+/g,' ').trim();if(!t){$('pgText').focus();return}
+  if(isName(t)){page(`${t}, por favor. ${t}.`,true);offerName(t)}else page(t);
+  $('pgText').value='';pgSel='';renderPage()});
+$('pgText').addEventListener('input',()=>{const t=$('pgText').value.trim();if(pgSel&&pgSel!==t){pgSel='';renderPage()}});
+$('pgNames').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;
+  if(pgEditing){const i=cfg.names.indexOf(n);if(i<0)return;cfg.names.splice(i,1);save();renderPage();toast(`“${n}” saiu dos nomes.`,'Desfazer',()=>{if(!hasName(n)){cfg.names.splice(i,0,n);save();renderPage()}});return}
+  pgSel=pgSel===n?'':n;$('pgText').value=pgSel;renderPage()});
+$('pgPlaces').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;
+  if(pgEditing){const i=cfg.places.indexOf(p);if(i<0)return;cfg.places.splice(i,1);save();renderPage();toast(`“${p}” saiu dos lugares.`,'Desfazer',()=>{if(!cfg.places.includes(p)){cfg.places.splice(i,0,p);save();renderPage()}});return}
+  const typed=$('pgText').value.replace(/\s+/g,' ').trim(),who=pgSel||(isName(typed)?typed:'');
+  page(toPlace(who,p));if(who)offerName(who);pgSel='';$('pgText').value='';renderPage()});
+$('pgRecent').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&pgRecent[+b.dataset.r])page(pgRecent[+b.dataset.r])});
+$('pgEdit').onclick=()=>{pgEditing=!pgEditing;pgSel='';renderPage();if(pgEditing)$('pgNewN').focus()};
+$('pgAddN').addEventListener('submit',e=>{e.preventDefault();const n=$('pgNewN').value.replace(/\s+/g,' ').trim().slice(0,30);if(!n)return;if(hasName(n)){toast(`“${n}” já está nos nomes.`);return}if(cfg.names.length>=40){toast('A lista de nomes está cheia. Tire um nome para pôr outro.');return}cfg.names.push(n);save();$('pgNewN').value='';renderPage();$('pgNewN').focus()});
+$('pgAddP').addEventListener('submit',e=>{e.preventDefault();const p=$('pgNewP').value.replace(/\s+/g,' ').trim().slice(0,40);if(!p)return;if(cfg.places.includes(p)){toast(`“${p}” já está nos lugares.`);return}if(cfg.places.length>=20){toast('A lista de lugares está cheia. Tire um lugar para pôr outro.');return}cfg.places.push(p);save();$('pgNewP').value='';renderPage();$('pgNewP').focus()});
+function renderPage(){
+  $('pgNames').innerHTML=cfg.names.length?cfg.names.map(n=>`<button type="button" class="cb ed" data-n="${esc(n)}" aria-pressed="${!pgEditing&&pgSel===n}"${pgEditing?` aria-label="Tirar ${esc(n)} dos nomes"`:''}>${esc(n)}</button>`).join('')
+    :`<span class="none">${pgEditing?'Adicione os nomes da equipe abaixo.':'Digite o nome acima. Para deixar os nomes prontos aqui, use Editar.'}</span>`;
+  $('pgPlaces').innerHTML=cfg.places.length?cfg.places.map(p=>`<button type="button" class="cb pl ed" data-p="${esc(p)}"${pgEditing?` aria-label="Tirar ${esc(p)} dos lugares"`:''}>${esc(p)}</button>`).join(''):'<span class="none">Nenhum lugar. Adicione em Editar.</span>';
+  $('pgAdd').hidden=!pgEditing;$('pgEdit').textContent=pgEditing?'Concluir':'Editar nomes e lugares';$('pgEdit').setAttribute('aria-pressed',pgEditing);$('pgBox').classList.toggle('editing',pgEditing);
+  $('pgLast').hidden=!pgRecent.length||pgEditing;$('pgRecent').innerHTML=pgRecent.map((t,i)=>`<button type="button" class="cb rc" data-r="${i}" title="${esc(t)}">${esc(t)}</button>`).join('');
+  $('pgHint').textContent=cfg.repeatPage?'A música abaixa e a voz chama duas vezes':'A música abaixa e a voz chama';
+}
+
+/* ---------- recado gravado com a própria voz (fora do Claude, que não libera o microfone) ---------- */
+const canMic=!IN_CLAUDE&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&typeof MediaRecorder!=='undefined'&&window.isSecureContext;
+let rec=null,recChunks=[],recBlob=null,recT0=0,recLen=0,recTick=0,recStream=null;
+async function recStart(){
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'O navegador não liberou o microfone. Clique no cadeado ao lado do endereço, permita o microfone e tente de novo.':'Não encontrei um microfone neste computador.',null,null,10000);return}
+  recChunks=[];recBlob=null;
+  try{rec=new MediaRecorder(recStream)}catch(e){recStream.getTracks().forEach(t=>t.stop());recStream=null;toast('Este navegador não consegue gravar. Use o Chrome ou o Edge.');return}
+  const r=rec;
+  r.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  r.onstop=()=>{try{recStream&&recStream.getTracks().forEach(t=>t.stop())}catch(e){}recStream=null;recLen=(Date.now()-recT0)/1000;recBlob=recChunks.length?new Blob(recChunks,{type:r.mimeType||'audio/webm'}):null;rec=null;clearInterval(recTick);renderRec()};
+  r.start();recT0=Date.now();recTick=setInterval(()=>{renderRec();if(Date.now()-recT0>45000)recStop()},250);renderRec();
+}
+function recStop(){try{if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}}
+async function recAir(){
+  if(!recBlob)return;const blob=recBlob,len=recLen;
+  if(!setupAudio())return;try{ctx.resume()}catch(e){}
+  let buf;try{buf=await ctx.decodeAudioData(await blob.arrayBuffer())}catch(e){toast('Não consegui abrir a gravação. Grave de novo.');return}
+  const n=buf.length,pcm=new Float32Array(n),ch=buf.numberOfChannels;for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)pcm[i]+=d[i]/ch}
+  const when=new Date(),name=`Recado ${String(when.getDate()).padStart(2,'0')}-${String(when.getMonth()+1).padStart(2,'0')} ${hm(when).replace(':','h')}`;
+  speak('',name,{kind:'rec',front:true,pcm,sr:buf.sampleRate,then:()=>toast('Recado tocado na loja.','Guardar como vinheta',()=>{const ext=/mp4|m4a|aac/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm';addFiles([new File([blob],name+'.'+ext,{type:blob.type})],'spot')},12000)});
+  recBlob=null;renderRec();
+}
+function renderRec(){
+  const on=!!rec,b=$('recBtn');b.hidden=!canMic||(!!recBlob&&!on);
+  b.textContent=on?`Parar (${fmt((Date.now()-recT0)/1000)})`:'Gravar recado';b.setAttribute('aria-pressed',on);
+  $('recPlay').hidden=$('recDrop').hidden=!recBlob||on;
+  $('recInfo').textContent=on?'Gravando. Fale perto do microfone.':recBlob?`Recado de ${fmt(recLen)} pronto.`:'';
+}
+$('recBtn').onclick=()=>{rec?recStop():recStart()};
+$('recPlay').onclick=recAir;
+$('recDrop').onclick=()=>{recBlob=null;renderRec()};
+
+/* ================= o que é de todos: nuvem do Claude (dentro do Claude) ou repositório do GitHub (site) ================= */
+const GH={on:false,owner:'',repo:'',branch:'main',api:'https://api.github.com',token:'',v:-1,loaded:false,busy:Promise.resolve(),blobs:new Map()};
+let sendingLocal=false;
+const sameKind=(x,k)=>(x.kind==='song')===(k==='song');
+function updUp(){   /* avisos "só neste computador", um por aba */
+  for(const [k,box,txt,btn] of [['song','upS','upSTxt','upSBtn'],['spot','upV','upVTxt','upVBtn']]){
+    const n=localItems.filter(x=>sameKind(x,k)).length,show=sharedOn&&n>0;
+    $(box).hidden=!show;if(!show)continue;
+    const w=k==='song'?['música está','músicas estão']:['vinheta está','vinhetas estão'];
+    $(txt).textContent=plural(n,w[0],w[1])+' só neste computador. '+(canUpload
+      ?(GH.on?'O que vai para todos fica público no GitHub: envie só áudios da loja ou músicas livres de direitos.':'Envie para que todos que abrem o link ouçam também.')
+      :(GH.on?'Para enviar para todos, conecte a chave de edição em Ajustes.':'Só quem tem acesso de edição pode enviar para todos.'));
+    $(btn).hidden=!canUpload;$(btn).disabled=sendingLocal;
+  }
+}
+function dropLocal(o){const i=localItems.indexOf(o);if(i>-1)localItems.splice(i,1);dbDel(o.id)}
+function dropLocalTwin(o){for(const x of localItems.filter(x=>x!==o&&x.kind===o.kind&&x.fname&&fkey(x.fname,x.size)===fkey(o.fname,o.size)))dropLocal(x)}
+async function sendLocal(kind,auto){
+  if(!sharedOn||!canUpload||sendingLocal)return;
+  const items=localItems.filter(x=>sameKind(x,kind));if(!items.length)return;
+  if(GH.on){const ok=await ask(kind==='song'?'Enviar músicas para todos?':'Enviar vinhetas para todos?',
+    (kind==='song'?'As músicas vão':'As vinhetas vão')+' para o repositório da rádio no GitHub, que é público: qualquer pessoa na internet pode ouvir e baixar. Envie só áudios da loja ou músicas livres de direitos. Músicas comerciais devem ficar só neste computador.','Enviar para todos');
+    if(!ok)return}
+  sendingLocal=true;updUp();
+  const inCloud=new Set([...cloudMap.values()].filter(x=>x.fname).map(x=>x.kind+fkey(x.fname,x.size)));
+  let ok=0,bad=0,halt=false;const batch=[];
+  const commit=async()=>{if(!batch.length)return;const part=batch.splice(0);
+    try{await ghAddEntries(part.map(x=>x.e));for(const x of part){dropLocal(x.o);ok++}}catch(e){bad+=part.length;ghFail(e);halt=true}};
+  for(const [i,o] of items.entries()){
+    if(halt)break;
+    if(o.fname&&inCloud.has(o.kind+fkey(o.fname,o.size))){dropLocal(o);ok++;continue}
+    toast(`${auto?'Subindo os áudios deste computador para todos':'Enviando para todos'}: ${i+1} de ${items.length}, ${ttl(o)}… Deixe esta página aberta.`,null,null,180000);
+    if(!o.blob){bad++;continue}
+    try{
+      if(GH.on){GH.blobs.set(o.id,o.blob);batch.push({o,e:await ghSend(o)});if(batch.length>=8)await commit()}
+      else{await claudeSend(o);dropLocal(o);ok++}
+    }catch(e){bad++;if(GH.on&&e&&[401,403,404].includes(e.status)){ghFail(e);halt=true}}
+    rebuildLib();renderLibs();updUp()}
+  if(GH.on&&!halt)await commit();
+  sendingLocal=false;rebuildLib();rebuildQueue();renderAll();updUp();
+  toast(bad?`${plural(ok,'arquivo enviado','arquivos enviados')} para todos. ${bad} não ${bad===1?'foi':'foram'}${GH.on?'':'; abra no Chrome ou no Edge atualizados e tente de novo'}.`
+    :GH.on?`Pronto: ${plural(ok,'arquivo enviado','arquivos enviados')}. Aparece para todos em cerca de um minuto.`:`Pronto: ${plural(ok,'arquivo enviado','arquivos enviados')}. Todos que abrem o link já ouvem.`,null,null,12000);
+}
+$('upSBtn').onclick=()=>sendLocal('song',false);
+$('upVBtn').onclick=()=>sendLocal('spot',false);
+
+/* ---------- nuvem do Claude ---------- */
+let shared=null,sendingCfg=false,pendCfg=false,cloudCol=null,cloudAssets=null,wmLoad=null,cloudReady=false;
+const CLAUDE_OK='Compartilhado: o que mudar aqui muda para todos que abrem esta rádio.';
+async function claudeFlush(){
+  if(!shared||!canWrite)return;if(sendingCfg){pendCfg=true;return}
+  const body=pick(),j=JSON.stringify(body);if(j===lastSent)return;sendingCfg=true;
+  try{await shared.set({...body,at:Date.now()});lastSent=j;setSync(CLAUDE_OK)}
+  catch(e){const c=e&&e.code;
+    if(c==='invalid_argument'){canWrite=false;setSync('Você vê os ajustes de todos, mas sua conta não tem permissão para mudá-los. Peça ao dono da rádio acesso de edição; até lá, suas mudanças valem só neste computador.')}
+    else if(c==='quota_exceeded')setSync('O espaço dos ajustes compartilhados encheu. Apague anúncios antigos para voltar a salvar.');
+    else pendCfg=true}
+  sendingCfg=false;if(pendCfg){pendCfg=false;setTimeout(save,1500)}
+}
+function loadMuxer(){return wmLoad||(wmLoad=new Promise((res,rej)=>{if(window.WebMMuxer)return res(window.WebMMuxer);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/webm-muxer@5.1.4/build/webm-muxer.js';sc.onload=()=>res(window.WebMMuxer);sc.onerror=()=>{wmLoad=null;rej(new Error('muxer'))};document.head.appendChild(sc)}))}
+async function toWebm(blob){   /* a nuvem do Claude não guarda áudio puro: vira um vídeo com imagem parada */
+  const WM=await loadMuxer();if(!window.AudioEncoder||!window.VideoEncoder||!window.OffscreenCanvas)throw new Error('codecs');
+  const SR=48000,buf=await new OfflineAudioContext(2,1,SR).decodeAudioData(await blob.arrayBuffer());
+  const len=buf.length,L=buf.getChannelData(0),Rr=buf.numberOfChannels>1?buf.getChannelData(1):L;
+  const mx=new WM.Muxer({target:new WM.ArrayBufferTarget(),video:{codec:'V_VP8',width:64,height:64,frameRate:1},audio:{codec:'A_OPUS',sampleRate:SR,numberOfChannels:2},firstTimestampBehavior:'offset'});
+  let err=null;const ae=new AudioEncoder({output:(c,m)=>mx.addAudioChunk(c,m),error:e=>err=e});ae.configure({codec:'opus',sampleRate:SR,numberOfChannels:2,bitrate:96000});
+  const ve=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>err=e});ve.configure({codec:'vp8',width:64,height:64,bitrate:20000,framerate:1});
+  const cv=new OffscreenCanvas(64,64),g=cv.getContext('2d');g.fillStyle='#f57921';g.fillRect(0,0,64,64);
+  for(let i=0,f=0;i<len;i+=SR,f++){const n=Math.min(SR,len-i),data=new Float32Array(n*2);data.set(L.subarray(i,i+n),0);data.set(Rr.subarray(i,i+n),n);
+    const ad=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/SR*1e6),data});ae.encode(ad);ad.close();
+    const vf=new VideoFrame(cv,{timestamp:f*1e6,duration:1e6});ve.encode(vf,{keyFrame:f%10===0});vf.close();
+    if(err)throw err;if(ae.encodeQueueSize>30||ve.encodeQueueSize>30)await new Promise(r=>setTimeout(r,0))}
+  await ae.flush();await ve.flush();ae.close();ve.close();if(err)throw err;mx.finalize();
+  return {blob:new Blob([mx.target.buffer],{type:'video/webm'}),dur:buf.duration};
+}
+async function gainFor(o){if(typeof o.gain==='number'||!cfg.level||o.blob.size>40e6)return;try{const m=await measure(await o.blob.arrayBuffer());o.gain=m.gain;if(!o.dur)o.dur=m.dur}catch(e){}}
+async function claudeSend(o){
+  await gainFor(o);
+  const {blob,dur}=await toWebm(o.blob);if(blob.size>20*1024*1024)throw new Error('grande');
+  const up=await cloudAssets.upload(blob);let cover=null;
+  if(o.cover&&/image\/(jpeg|png|webp|gif)/.test(o.cover.type||'')){try{cover=(await cloudAssets.upload(o.cover)).id}catch(e){}}
+  const body={kind:o.kind,title:o.title,artist:o.artist||'',dur:dur||o.dur||0,asset:up.id,cover,fname:o.fname||'',size:o.size||0,added:Date.now()};
+  if(typeof o.gain==='number')body.gain=o.gain;
+  await cloudCol.doc(o.id).set(body);
+}
+function fromDoc(id,d){
+  const it=cloudMap.get(id)||{id,cloud:true};
+  Object.assign(it,{raw:d,kind:d.kind==='spot'?'spot':'song',title:String(d.title||'Sem título').slice(0,200),artist:String(d.artist||'').slice(0,200),dur:+d.dur||0,url:'/_blob/'+encodeURIComponent(String(d.asset||'')),cover:d.cover?'/_blob/'+encodeURIComponent(String(d.cover)):null,fname:String(d.fname||''),size:+d.size||0,added:+d.added||0});
+  if(typeof d.gain==='number'&&isFinite(d.gain))it.gain=d.gain;else if(typeof it.gain!=='number'&&typeof gainCache[id]==='number')it.gain=gainCache[id];
+  return it}
+async function connectClaude(){
+  const C=window.claude,use=n=>{try{return Promise.resolve(C.use(n)).catch(()=>null)}catch(e){return Promise.resolve(null)}};
+  use('tts').then(t=>{tts=t||null;renderVoices()});
+  const [d,a]=await Promise.all([use('db'),use('assets')]);
+  if(!d){setSync('Ajustes guardados só neste computador. Entre na sua conta do Claude para compartilhar com todos.');return}
+  shared=d.doc('radio/config');pushCfg=claudeFlush;pushDelay=800;sharedOn=true;setSync('Conectando aos ajustes compartilhados…');
+  let first=true;const to=setTimeout(()=>setSync('Não deu para conectar aos ajustes compartilhados agora. As mudanças ficam neste computador até a conexão voltar.'),10000);
+  shared.onSnapshot(snap=>{
+    if(snap.metadata&&snap.metadata.hasPendingWrites)return;
+    if(snap.exists)applyRemote(snap.data()||{});
+    if(snap.metadata&&!snap.metadata.fromCache){clearTimeout(to);
+      if(first){first=false;if(!snap.exists){lastSent='';claudeFlush()}else setSync(CLAUDE_OK)}}
+  },()=>{clearTimeout(to);shared=null;pushCfg=null;setSync('A conexão com os ajustes compartilhados caiu. As mudanças ficam neste computador; recarregue a página para tentar de novo.')});
+  cloudCol=d.collection('lib');cloudAssets=a;canUpload=!!a;
+  saveGain=it=>{if(canUpload&&cloudCol&&cloudMap.has(it.id))cloudCol.doc(it.id).update({gain:it.gain}).catch(()=>{})};
+  let lastIds='';
+  cloudCol.limit(1000).onSnapshot(snap=>{
+    const seen=new Set();for(const doc of snap.docs){const v=doc.data();if(!v||!v.asset)continue;seen.add(doc.id);cloudMap.set(doc.id,fromDoc(doc.id,v))}
+    for(const id of [...cloudMap.keys()])if(!seen.has(id))cloudMap.delete(id);
+    rebuildLib();const ids=[...cloudMap.keys()].sort().join();if(ids!==lastIds){lastIds=ids;rebuildQueue()}renderAll();updUp();maybeResume();
+    if(!cloudReady&&!(snap.metadata&&snap.metadata.fromCache)){cloudReady=true;autoSendLocal()}
+  },()=>{toast('A biblioteca compartilhada caiu. Recarregue a página para ver as músicas de todos.',null,null,12000)});
+  updUp();renderAll();
+}
+async function autoSendLocal(){if(GH.on||!cloudReady||!canUpload||!localItems.length)return;await sendLocal('song',true);await sendLocal('spot',true)}
+
+/* ---------- repositório do GitHub: radio.json guarda ajustes e a lista; os áudios ficam em audio/ ---------- */
+const GH_RO='Você está ouvindo a rádio de todos. Sem a chave de edição, o que mudar aqui vale só neste computador.';
+const GH_OK='Compartilhado: o que mudar aqui muda para todos em cerca de um minuto.';
+function ghDetect(){
+  const m=document.querySelector('meta[name="radio-github"]');let s=window.RADIO_GITHUB||(m&&m.content)||'';
+  if(!s&&/\.github\.io$/i.test(location.hostname)){const o=location.hostname.split('.')[0],seg=location.pathname.split('/').filter(Boolean)[0];s=o+'/'+(seg&&!seg.includes('.')?seg:location.hostname)}
+  const mm=/^([\w.-]+)\/([\w.-]+)(?:@([\w./-]+))?$/.exec(s.trim());if(!mm)return false;
+  GH.owner=mm[1];GH.repo=mm[2];GH.branch=mm[3]||'main';return true}
+const ghHead=()=>({'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH.token,'X-GitHub-Api-Version':'2022-11-28'});
+const ghPath=p=>p.split('/').map(encodeURIComponent).join('/');
+const ghRef=()=>'ref='+encodeURIComponent(GH.branch);
+function ghErr(r){const e=new Error('github '+r.status);e.status=r.status;return e}
+async function ghApi(method,path,body){
+  return fetch(`${GH.api}/repos/${GH.owner}/${GH.repo}/${path}`,{method,cache:'no-store',headers:body?{...ghHead(),'Content-Type':'application/json'}:ghHead(),body:body?JSON.stringify(body):undefined})}
+const b64utf=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
+const utfb64=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const blobB64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
+const blankMan=()=>({v:0,config:{},lib:[]});
+async function ghRead(){
+  const r=await ghApi('GET','contents/radio.json?'+ghRef());
+  if(r.status===404)return{sha:null,json:blankMan()};if(!r.ok)throw ghErr(r);
+  const j=await r.json();let json;try{json=JSON.parse(utfb64(j.content))}catch(e){json=blankMan()}
+  if(!json||typeof json!=='object')json=blankMan();if(!Array.isArray(json.lib))json.lib=[];if(!json.config||typeof json.config!=='object')json.config={};
+  return{sha:j.sha,json}}
+async function ghPut(path,b64,sha,msg){const r=await ghApi('PUT','contents/'+ghPath(path),{message:msg,content:b64,branch:GH.branch,...(sha?{sha}:{})});if(!r.ok)throw ghErr(r);return r.json()}
+async function ghCommit(mut,msg){   /* lê o estado mais novo, aplica a mudança e grava; se alguém gravou no meio, repete */
+  for(let i=0;i<4;i++){
+    const cur=await ghRead(),next=JSON.parse(JSON.stringify(cur.json));mut(next);next.v=(+cur.json.v||0)+1;next.at=Date.now();
+    for(const x of next.lib){const it=cloudMap.get(String(x.id));if(typeof x.gain!=='number'&&it&&typeof it.gain==='number')x.gain=it.gain}
+    try{await ghPut('radio.json',b64utf(JSON.stringify(next,null,1)+'\n'),cur.sha,msg);return next}
+    catch(e){if(e.status===409||e.status===422){await sleep(700*(i+1));continue}throw e}}
+  const e=new Error('github conflito');e.status=409;throw e;
+}
+const ghDo=fn=>{const p=GH.busy.then(fn,fn);GH.busy=p.catch(()=>{});return p};
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'audio';
+const safeRel=f=>{f=String(f||'');return !f||/^\/|\\|:|\.\./.test(f)?'':ghPath(f)};
+async function ghSend(o){   /* manda um arquivo deste computador para a pasta audio/ do repositório */
+  if(o.blob.size>45e6){const e=new Error('grande');throw e}
+  await gainFor(o);
+  const ext=((o.fname||'').match(/\.([a-z0-9]{2,5})$/i)||[0,'mp3'])[1].toLowerCase();
+  const file=`audio/${o.kind==='song'?'musicas':'vinhetas'}/${slug(o.title)}-${o.id}.${ext}`,b64=await blobB64(o.blob);
+  await ghDo(()=>ghPut(file,b64,null,`Adicionar ${o.kind==='song'?'música':'vinheta'}: ${o.title}`));
+  const e={id:o.id,kind:o.kind,title:o.title,artist:o.artist||'',dur:Math.round((o.dur||0)*10)/10,file,fname:o.fname||'',size:o.size||0,added:Date.now()};
+  if(typeof o.gain==='number')e.gain=o.gain;return e}
+async function ghAddEntries(list){const n=await ghDo(()=>ghCommit(m=>{for(const e of list)if(!m.lib.some(x=>x.id===e.id))m.lib.push(e)},`Biblioteca: ${plural(list.length,'novo áudio','novos áudios')}`));ghApply(n,true)}
+async function ghDelFile(file){const r=await ghApi('GET','contents/'+ghPath(file)+'?'+ghRef());if(!r.ok)return;const j=await r.json();await ghApi('DELETE','contents/'+ghPath(file),{message:'Remover '+file,sha:j.sha,branch:GH.branch})}
+function applyKeeping(config){   /* aplica o que veio de fora sem perder o que foi mexido aqui e ainda não foi enviado */
+  let old={};try{old=JSON.parse(lastSent||'{}')}catch(e){}
+  const mine={};if(canWrite&&pushCfg&&lastSent)for(const k of SHARED)if(JSON.stringify(cfg[k])!==JSON.stringify(old[k]))mine[k]=cfg[k];
+  applyRemote(config||{});
+  if(Object.keys(mine).length){Object.assign(cfg,mine);
+    if(mine.names||mine.places)renderPage();if(mine.week||mine.closeWarn)renderWeek();
+    if(mine.anns&&!$('annList').contains(document.activeElement))renderAnns();
+    for(const [id,key] of BINDS){const el=$(id);if(key in mine&&el!==document.activeElement)el.type==='checkbox'?el.checked=!!cfg[key]:el.value=cfg[key]}
+    save()}
+}
+function ghApply(j,force){
+  if(!j||typeof j!=='object')return;
+  const v=+j.v||0;if(!force&&v<=GH.v)return;GH.v=v;
+  applyKeeping(j.config);
+  const seen=new Set(),before=[...cloudMap.keys()].sort().join();
+  for(const d of (Array.isArray(j.lib)?j.lib:[])){
+    if(!d||!d.id||!safeRel(d.file))continue;const id=String(d.id);seen.add(id);const it=cloudMap.get(id)||{id,cloud:true};
+    Object.assign(it,{raw:d,kind:d.kind==='spot'?'spot':'song',title:String(d.title||'Sem título').slice(0,200),artist:String(d.artist||'').slice(0,200),dur:+d.dur||0,url:safeRel(d.file),cover:null,fname:String(d.fname||''),size:+d.size||0,added:+d.added||0});
+    if(typeof d.gain==='number'&&isFinite(d.gain))it.gain=d.gain;else if(typeof it.gain!=='number'&&typeof gainCache[id]==='number')it.gain=gainCache[id];
+    if(GH.blobs.has(id))it.blob=GH.blobs.get(id);
+    cloudMap.set(id,it)}
+  for(const id of [...cloudMap.keys()])if(!seen.has(id))cloudMap.delete(id);
+  rebuildLib();if([...cloudMap.keys()].sort().join()!==before){rebuildQueue();pruneAudio()}renderAll();updUp();maybeResume();
+}
+async function ghPoll(first){
+  try{const r=await fetch('radio.json?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){const j=await r.json();GH.loaded=true;ghApply(j,first)}else if(first)ghApply(blankMan(),true)}
+  catch(e){if(first&&GH.v<0)ghApply(blankMan(),true)}
+}
+function ghFail(e){const s=e&&e.status;
+  if(s===401){ghForget();setSync('A chave de edição não vale mais. Conecte de novo em Ajustes; até lá, as mudanças ficam só neste computador.');toast('A chave de edição do GitHub não vale mais. Conecte de novo em Ajustes.',null,null,10000)}
+  else if(s===403||s===404)setSync('A chave não tem permissão de escrita neste repositório. As mudanças ficaram só neste computador.');
+  else if(s===409)setSync('Outra pessoa estava salvando ao mesmo tempo. Mude de novo para tentar outra vez.');
+  else setSync('Não deu para salvar para todos agora. A rádio tenta de novo na próxima mudança.')}
+function ghPushCfg(){
+  let old={};try{old=JSON.parse(lastSent||'{}')}catch(e){}
+  const p=pick(),d={};for(const k of SHARED)if(JSON.stringify(p[k])!==JSON.stringify(old[k]))d[k]=p[k];
+  if(!Object.keys(d).length)return;
+  setSync('Salvando para todos…');
+  ghDo(()=>ghCommit(m=>{Object.assign(m.config,d)},'Ajustes da rádio')).then(n=>{GH.v=n.v;applyKeeping(n.config);setSync(GH_OK)}).catch(ghFail)}
+function ghForget(){GH.token='';try{localStorage.removeItem('radio-gh-chave')}catch(e){}ghMode()}
+function ghMode(){
+  const w=!!GH.token;canWrite=w;canUpload=w;pushCfg=w?ghPushCfg:null;
+  setSync(w?GH_OK:GH_RO);
+  $('ghState').textContent=w?'Este computador está conectado: o que mudar aqui em anúncios, nomes, horários, ajustes e áudios enviados vale para todos.':'Este computador só ouve. Para mudar a rádio para todos a partir daqui, cole a chave de edição.';
+  $('ghForm').hidden=w;$('ghOut').hidden=!w;updUp();renderLibs()}
+async function ghCheck(quiet){
+  try{const r=await fetch(`${GH.api}/repos/${GH.owner}/${GH.repo}`,{cache:'no-store',headers:ghHead()});
+    if(r.status===401){if(!quiet)toast('O GitHub não aceitou essa chave. Confira se copiou inteira e se ela não venceu.',null,null,10000);return false}
+    if(r.status===403||r.status===404){if(!quiet)toast('Essa chave não enxerga o repositório da rádio. Ao criar a chave, escolha este repositório.',null,null,10000);return false}
+    if(!r.ok)return quiet;
+    const j=await r.json();if(j&&j.permissions&&j.permissions.push===false){if(!quiet)toast('Essa conta só tem leitura neste repositório. Peça acesso de escrita ao dono.',null,null,10000);return false}
+    return true}
+  catch(e){if(!quiet)toast('Sem resposta do GitHub. Confira a internet e tente de novo.');return quiet}
+}
+$('ghForm').addEventListener('submit',async e=>{e.preventDefault();
+  const t=$('ghTok').value.trim();if(!t)return;$('ghGo').disabled=true;GH.token=t;
+  const ok=await ghCheck(false);$('ghGo').disabled=false;
+  if(!ok){GH.token='';return}
+  try{localStorage.setItem('radio-gh-chave',t)}catch(e){}
+  $('ghTok').value='';ghMode();lastSent=JSON.stringify(pick());toast('Conectado. O que você mudar agora vale para todos.')});
+$('ghOut').onclick=()=>{ghForget();toast('Este computador voltou a só ouvir.')};
+async function ghStart(){
+  GH.on=true;sharedOn=true;pushDelay=4000;$('ghBox').hidden=false;
+  try{GH.token=localStorage.getItem('radio-gh-chave')||''}catch(e){}
+  ghMode();
+  await ghPoll(true);
+  setInterval(()=>ghPoll(false),60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPoll(false)});
+  if(GH.token&&!(await ghCheck(true)))ghForget();
+}
+
+/* ---------- remover ---------- */
+function removeItem(it){
+  queue=queue.filter(q=>q.it!==it);if(cartItem===it)stopCart();
+  if(it.cloud){
+    if(!canUpload){toast(GH.on?'Para remover de todos, conecte a chave de edição em Ajustes.':'Só quem tem acesso de edição pode remover de todos.');return}
+    const body=it.raw;cloudMap.delete(it.id);rebuildLib();fillQueue();renderAll();
+    if(GH.on){
+      ghDo(()=>ghCommit(m=>{m.lib=m.lib.filter(x=>String(x.id)!==it.id)},'Remover: '+ttl(it))).then(n=>{GH.v=n.v}).catch(e=>{ghFail(e);cloudMap.set(it.id,it);rebuildLib();renderAll()});
+      const tm=setTimeout(()=>{ghDo(()=>ghDelFile(body.file)).catch(()=>{})},10000);
+      toast(`“${ttl(it)}” removida para todos.`,'Desfazer',()=>{clearTimeout(tm);ghDo(()=>ghCommit(m=>{if(!m.lib.some(x=>x.id===body.id))m.lib.push(body)},'Voltar: '+ttl(it))).then(n=>ghApply(n,true)).catch(ghFail)},9000);
+    }else{
+      cloudCol.doc(it.id).delete().catch(()=>toast('Não deu para remover agora. Tente de novo.'));
+      const tm=setTimeout(()=>{try{cloudAssets.delete(body.asset);if(body.cover)cloudAssets.delete(body.cover)}catch(e){}},9000);
+      toast(`“${ttl(it)}” removida para todos.`,'Desfazer',()=>{clearTimeout(tm);cloudCol.doc(it.id).set(body).catch(()=>{})});
+    }
+    return}
+  dropLocal(it);rebuildLib();fillQueue();renderAll();updUp();
+  toast(`“${ttl(it)}” removida.`,'Desfazer',()=>{localItems.push(it);dbPut(it);rebuildLib();rebuildQueue();renderAll();updUp()})}
+
+/* ---------- adicionar arquivos ---------- */
+const isAudio=f=>/^audio\//.test(f.type)||/\.(mp3|wav|ogg|oga|m4a|m4b|mp4|aac|flac|opus|weba|webm)$/i.test(f.name);
+function tags(f){return new Promise(r=>{const jm=window.jsmediatags;if(!jm)return r({});const to=setTimeout(()=>r({}),5000);
+  try{jm.read(f,{onSuccess:x=>{clearTimeout(to);const g=x.tags||{},p=g.picture;let cover=null;try{if(p&&p.data)cover=new Blob([new Uint8Array(p.data)],{type:p.format||'image/jpeg'})}catch(e){}r({title:g.title,artist:g.artist,cover})},onError:()=>{clearTimeout(to);r({})}})}catch(e){clearTimeout(to);r({})}})}
+function duration(b){return new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(b),to=setTimeout(()=>fin(0),6000);function fin(v){clearTimeout(to);URL.revokeObjectURL(u);r(isFinite(v)?v:0)}a.preload='metadata';a.onloadedmetadata=()=>fin(a.duration);a.onerror=()=>fin(0);a.src=u})}
+async function addFiles(files,kind){
+  const all=[...files],aud=all.filter(isAudio);if(!aud.length){toast(all.length?`Nenhum áudio entre os ${all.length} arquivos. A rádio aceita MP3, M4A, MP4, WAV, OGG, OPUS e FLAC.`:'Nenhum arquivo encontrado.');return}
+  const auto=sharedOn&&canUpload&&!GH.on;   /* no Claude vai direto para todos; no GitHub fica aqui até a pessoa mandar */
+  const have=new Set((auto?[...cloudMap.values()]:[...songs,...spots]).filter(o=>o.fname&&o.kind===kind).map(o=>fkey(o.fname,o.size))),list=aud.filter(f=>!have.has(fkey(f.name,f.size))),dup=aud.length-list.length;
+  const word=kind==='song'?['música','músicas']:['vinheta','vinhetas'];
+  if(!list.length){toast(dup===1?`Essa ${word[0]} já está na rádio.`:`Essas ${dup} ${word[1]} já estão na rádio.`);return}
+  let n=0,failed=0;
+  for(const f of list){n++;toast(`Adicionando ${n} de ${list.length}…`,null,null,20000);
+    const base=f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim(),[t,dur]=await Promise.all([tags(f),duration(f)]);let title=t.title,artist=t.artist;
+    if(!title){const m=base.split(/\s+-\s+/);if(m.length>1&&kind==='song'){artist=artist||m[0];title=m.slice(1).join(' - ')}else title=base}
+    const o={id:newId(),kind,title:String(title).trim(),artist:artist?String(artist).trim():'',dur,cover:t.cover||null,blob:f,fname:f.name,size:f.size,added:Date.now()};
+    if(auto){toast(`Enviando para todos ${n} de ${list.length}: ${o.title}…`,null,null,90000);try{await claudeSend(o);dropLocalTwin(o)}catch(e){failed++;localItems.push(o);dbPut(o)}}
+    else{localItems.push(o);dbPut(o)}
+    rebuildLib();renderLibs()}
+  rebuildQueue();renderAll();updUp();
+  if(failed)toast(`${plural(failed,'arquivo não pôde','arquivos não puderam')} ser enviado para todos e ${failed===1?'ficou':'ficaram'} só neste computador. Use Chrome ou Edge atualizados.`,null,null,12000);
+  else toast(`${plural(list.length,word[0],word[1])} ${list.length===1?'adicionada':'adicionadas'}.`+(dup?` ${dup} já ${dup===1?'estava':'estavam'} na rádio.`:''));
+}
+$('fS').onchange=e=>{addFiles(e.target.files,'song');e.target.value=''};
+$('fD').onchange=e=>{addFiles(e.target.files,'song');e.target.value=''};
+$('fV').onchange=e=>{addFiles(e.target.files,'spot');e.target.value=''};
+let dragN=0;const dropKind=()=>$('w-v').getAttribute('aria-selected')==='true'?'spot':'song';
+document.addEventListener('dragenter',e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;dragN++;$('dropTxt').textContent=dropKind()==='spot'?'Solte para adicionar às vinhetas':'Solte para adicionar às músicas';$('drop').classList.add('on')});
+document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('drop').classList.remove('on')}});
+document.addEventListener('dragover',e=>e.preventDefault());
+async function walk(ens){const out=[];const go=async en=>{if(en.isFile)await new Promise(r=>en.file(f=>{out.push(f);r()},()=>r()));else if(en.isDirectory){const rd=en.createReader();let b;do{b=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const x of b)await go(x)}while(b.length)}};for(const en of ens)await go(en);return out}
+document.addEventListener('drop',async e=>{e.preventDefault();dragN=0;$('drop').classList.remove('on');const dt=e.dataTransfer;if(!dt)return;const k=dropKind();
+  const ens=[...(dt.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean),plain=[...dt.files];
+  if(ens.some(x=>x.isDirectory))toast('Lendo a pasta…',null,null,20000);addFiles(ens.length?await walk(ens):plain,k)});
+
+/* ================= tela: o que aparece e os controles ================= */
+const today=()=>cfg.week[new Date().getDay()];
+const minus=(t,m)=>{const [h,mi]=t.split(':').map(Number),x=((h*60+mi-m)%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+
+function renderNow(){
+  const on=status==='on';
+  $('play').textContent=on?'Pausar':status==='paused'?'Continuar':'Ligar a rádio';$('stopAnn').hidden=!speaking;
+  $('deck').classList.toggle('on',on);
+  $('lamp').classList.toggle('on',on);$('lampTxt').textContent=on?'No ar':status==='paused'?'Pausada':'Fora do ar';
+  const k=curJob&&curJob.kind;
+  $('kind').textContent=speaking?(k==='page'?'Chamada no ar':k==='rec'?'Recado no ar':k==='test'?'Teste de voz':'Anúncio no ar'):!current?(songs.length?'Pronta para tocar':'Sem músicas ainda'):status==='paused'?'Pausada em':current.kind==='spot'?'Vinheta no ar':'Tocando agora';
+  $('title').textContent=current?ttl(current):songs.length?'Tudo pronto para tocar':'Adicione músicas para começar';
+  $('artist').textContent=current?(current.artist||(current.kind==='spot'?'Vinheta':'')):songs.length?plural(songs.length,'música','músicas')+' na biblioteca. Clique em Ligar a rádio.':sharedOn&&GH.on?'Use Adicionar pasta: as músicas ficam neste computador':'Use Adicionar pasta, na aba Músicas';
+  $('art').innerHTML=bigArt(current);
+  document.title=(on&&current?ttl(current)+' – ':'')+STATION0;
+  const ql=queue.map(q=>ttl(q.it)).slice(0,3).join(', depois ');
+  tapeEl.setAttribute('aria-label',current?`Agora ${ttl(current)}${ql?', depois '+ql:''}.`:'Linha do tempo da rádio, vazia');
+  renderLibs();
+}
+function renderQueue(){
+  let t=Date.now();const d=ctx&&decks[cur];if(current&&d)t+=Math.max(0,((d.a.duration||current.dur||0)-d.a.currentTime))*1000;
+  $('queue').innerHTML=queue.length?queue.map(q=>{const at=hm(t);t+=(q.it.dur||(q.it.kind==='spot'?20:200))*1000;
+    return `<li><span class="at num">${at}</span><span class="th">${thumb(q.it)}</span><span class="nm"><b>${esc(ttl(q.it))}${q.it.kind==='spot'?'<span class="chip">Vinheta</span>':''}</b><span>${esc(q.it.artist||'')}${q.it.dur?(q.it.artist?', ':'')+fmt(q.it.dur):''}</span></span><span class="act"><button data-qrm="${q.k}" aria-label="Tirar ${esc(ttl(q.it))} da fila">Tirar</button></span></li>`}).join('')
+    :`<li class="e"><p class="empty">A fila aparece aqui quando houver músicas. Adicione arquivos na aba Músicas.</p></li>`;
+}
+$('queue').addEventListener('click',e=>{const b=e.target.closest('[data-qrm]');if(!b)return;queue=queue.filter(q=>q.k!=+b.dataset.qrm);fillQueue();renderQueue()});
+function renderHist(){
+  const tag=h=>h.kind==='spot'?'<span class="chip">Vinheta</span>':h.kind!=='ann'?'':`<span class="chip nv">${h.artist==='Chamada'?'Chamada':h.artist==='Recado gravado'?'Recado':'Anúncio'}</span>`;
+  $('hist').innerHTML=hist.length?hist.slice(0,60).map(h=>`<li><span class="at num">${hm(h.at)}</span><span class="th">${tile(h.kind)}</span><span class="nm"><b>${esc(h.title)}${tag(h)}</b><span>${esc(h.artist)}</span></span><span></span></li>`).join('')
+    :`<li class="e"><p class="empty">Nada tocou hoje ainda. O histórico do dia aparece aqui assim que a rádio for ligada.</p></li>`;
+}
+function renderCarts(){
+  $('carts').innerHTML=spots.length?spots.map((s,i)=>`<button class="cart" data-cart="${esc(s.id)}" aria-pressed="${cartItem===s}" title="${cartItem===s?'Clique para parar':'Clique para tocar por cima da música'}"><span class="fill"></span><span class="k">${i<9?i+1:''}</span><span class="n">${esc(ttl(s))}</span><span class="d num">${cartItem===s?'Tocando':s.dur?fmt(s.dur):''}</span></button>`).join('')
+    :`<p class="empty" style="grid-column:1/-1">Nenhuma vinheta ainda. Adicione vinhetas na aba Vinhetas para tocá-las daqui com um clique ou pelas teclas 1 a 9.</p>`;
+}
+$('carts').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(b){const it=spots.find(s=>s.id===b.dataset.cart);if(it)playCart(it)}});
+function renderLibs(){
+  const q=$('qS').value.trim().toLowerCase(),f=songs.filter(s=>!q||(ttl(s)+' '+(s.artist||'')).toLowerCase().includes(q)),cap=300;
+  const row=s=>{const mine=sharedOn&&!s.cloud;
+    return `<li${current===s?' aria-current="true"':''}><span class="th">${thumb(s)}</span><span class="nm"><b>${esc(ttl(s))}${current===s?'<span class="chip nv">No ar</span>':''}${mine?'<span class="chip lc">Só neste computador</span>':''}</b><span>${esc(s.artist||(s.kind==='spot'?'Vinheta':'Artista não informado'))}</span></span><span class="dur num">${s.dur?fmt(s.dur):''}</span><span class="act"><button data-now="${esc(s.id)}" aria-label="Tocar ${esc(ttl(s))} agora">Tocar</button>${s.kind==='song'?`<button class="opt" data-next="${esc(s.id)}" aria-label="Tocar ${esc(ttl(s))} a seguir">A seguir</button>`:''}${mine&&canUpload?`<button class="opt" data-send="${esc(s.id)}" aria-label="Enviar ${esc(ttl(s))} para todos">Enviar</button>`:''}<button data-rm="${esc(s.id)}" aria-label="Remover ${esc(ttl(s))}">Remover</button></span></li>`};
+  if(!songs.length)$('libS').innerHTML=`<li style="display:block"><div class="welcome"><img src="logo.png" alt=""><div><h3>Nenhuma música na rádio ainda</h3><p>Clique em Adicionar pasta e escolha a pasta onde estão as músicas, ou arraste a pasta para esta página. ${GH.on?'Elas ficam guardadas neste computador.':sharedOn&&canUpload?'Elas são enviadas para a rádio e tocam em todos os computadores que abrem o link.':'Elas ficam guardadas neste navegador.'}</p><label for="fD" class="btn-p">Adicionar pasta</label></div></div></li>`;
+  else $('libS').innerHTML=f.length?f.slice(0,cap).map(row).join('')+(f.length>cap?`<li class="e"><p class="empty">Mostrando ${cap} de ${f.length}. Use a busca para achar as outras.</p></li>`:''):`<li class="e"><p class="empty">Nenhuma música com “${esc(q)}”. Tente outro nome ou artista.</p></li>`;
+  const tot=songs.reduce((a,s)=>a+(s.dur||0),0);
+  $('sumS').textContent=songs.length?`${plural(songs.length,'música','músicas')}, cerca de ${tot>=3600?Math.floor(tot/3600)+' h ':''}${Math.round(tot%3600/60)} min no total`:'';
+  $('libV').innerHTML=spots.length?spots.map(row).join(''):`<li class="e"><p class="empty">Nenhuma vinheta ainda. Adicione arquivos curtos de áudio: a assinatura da rádio, um jingle, uma propaganda gravada ou um recado.</p></li>`;
+  $('cS').textContent=songs.length;$('cV').textContent=spots.length;$('cA').textContent=onAnns().length;
+}
+$('qS').addEventListener('input',renderLibs);
+async function sendOne(it){
+  if(!sharedOn||!canUpload||sendingLocal||!it.blob)return;
+  if(GH.on&&!GH.okPublic){const ok=await ask('Enviar para todos?','O arquivo vai para o repositório da rádio no GitHub, que é público: qualquer pessoa na internet pode ouvir e baixar. Envie só áudios da loja ou músicas livres de direitos.','Enviar para todos');if(!ok)return;GH.okPublic=true}
+  sendingLocal=true;updUp();toast(`Enviando para todos: ${ttl(it)}… Deixe esta página aberta.`,null,null,180000);
+  try{
+    if(GH.on){GH.blobs.set(it.id,it.blob);await ghAddEntries([await ghSend(it)])}else await claudeSend(it);
+    dropLocal(it);toast(GH.on?'Enviado. Aparece para todos em cerca de um minuto.':'Enviado. Todos que abrem o link já ouvem.')}
+  catch(e){if(GH.on)ghFail(e);toast('Não deu para enviar agora. Tente de novo.')}
+  sendingLocal=false;rebuildLib();rebuildQueue();renderAll();updUp();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-now],[data-next],[data-rm],[data-send]');if(!b)return;
+  const it=findItem(b.dataset.now||b.dataset.next||b.dataset.rm||b.dataset.send);if(!it)return;
+  if(b.dataset.now){
+    if(it.kind==='spot'&&status!=='on'){playCart(it);return}
+    if(status!=='on'){if(!setupAudio())return;try{ctx.resume()}catch(_){}status='on';setWant(true);wake(true);if(nextAnnAt<Date.now())nextAnnAt=Date.now()+cfg.aEvery*60000}
+    advance(1,it)}
+  if(b.dataset.next){queue.unshift({it,k:++qk,manual:true});renderQueue();toast(`“${ttl(it)}” vai tocar a seguir.`)}
+  if(b.dataset.send)sendOne(it);
+  if(b.dataset.rm)removeItem(it);
+});
+function renderAll(){renderNow();renderQueue();renderCarts();renderAnns()}
+
+/* ---------- anúncios ---------- */
+function renderAnns(){
+  $('annList').innerHTML=cfg.anns.length?cfg.anns.map((a,i)=>`<div class="ann"><div><label class="vh" for="an${i}">Texto do anúncio ${i+1}</label><textarea id="an${i}" data-i="${i}" maxlength="1000" placeholder="Ex.: Promoção de fitas de cetim até sábado. Aproveite!">${esc(a.t)}</textarea><span class="small" id="ad${i}">${est(a.t)}</span></div>
+    <div class="side2"><label class="sw"><input type="checkbox" data-on="${i}" ${a.on?'checked':''}> Na rotação</label><button data-say="${i}">Falar agora</button><button data-del="${i}">Apagar</button></div></div>`).join('')
+    :`<p class="empty">Nenhum anúncio ainda. Escreva o primeiro: uma oferta do dia, o horário de funcionamento ou um convite para comprar pelo WhatsApp.</p>`;
+  $('cA').textContent=onAnns().length;
+}
+const est=t=>{const w=String(t).trim().split(/\s+/).filter(Boolean).length;return w?`Leva cerca de ${Math.max(2,Math.round(w/2.4/(cfg.rate/100)))} segundos para falar`:'Escreva o texto que a voz vai ler'};
+$('annList').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null&&cfg.anns[i]){cfg.anns[i].t=e.target.value;$('ad'+i).textContent=est(e.target.value);save()}});
+$('annList').addEventListener('change',e=>{const i=e.target.dataset.on;if(i!=null&&cfg.anns[i]){cfg.anns[i].on=e.target.checked;save();$('cA').textContent=onAnns().length}});
+$('annList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.say!=null&&cfg.anns[b.dataset.say]){const t=cfg.anns[b.dataset.say].t;if(t.trim())speak(t,null,{front:true});else toast('Escreva o texto do anúncio antes.')}
+  if(b.dataset.del!=null){const i=+b.dataset.del,a=cfg.anns.splice(i,1)[0];save();renderAnns();toast('Anúncio apagado.','Desfazer',()=>{cfg.anns.splice(i,0,a);save();renderAnns()})}});
+$('addAnn').onclick=()=>{cfg.anns.unshift({t:'',on:true});save();renderAnns();$('an0').focus()};
+
+/* ---------- vozes ---------- */
+function renderVoices(){
+  if(!$('vList'))return;
+  const L=voiceList(),act=activeVoice(L),edge=/Edg\//.test(navigator.userAgent);
+  const row=v=>{const st=v.kind==='piper'?piper.st[v.pv.id]:'',pr=st==='loading'?Math.round((piper.pr[v.pv.id]||0)*100):0;
+    const extra=v.kind!=='piper'?'':st==='ready'||st==='cached'?' Já está neste computador.':st==='loading'?' Baixando…':st==='error'?' Não deu para baixar agora; tente de novo mais tarde.':'';
+    return `<label class="vo"><input type="radio" name="vo" value="${esc(v.id)}"${act&&act.id===v.id?' checked':''}><span><b>${esc(v.name)}</b><span class="small">${esc(v.desc+extra)}</span></span><button type="button" data-hear="${esc(v.id)}" aria-label="Ouvir a voz ${esc(v.name)}">Ouvir</button>${st==='loading'?`<span class="vbar" role="progressbar" aria-label="Baixando a voz ${esc(v.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr}" id="vp-${esc(v.pv.id)}"><i style="width:${pr}%"></i></span>`:''}</label>`};
+  let main=L.filter(v=>v.kind!=='browser'||!isRobot(v.bv)),rest=L.filter(v=>!main.includes(v));
+  if(!main.length){main=rest;rest=[]}
+  const keep=document.activeElement&&document.activeElement.name==='vo'?document.activeElement.value:null;
+  $('vList').innerHTML=main.length?main.map(row).join(''):'<p class="empty" style="padding:0">Este navegador não tem voz em português.</p>';
+  $('vMore').hidden=!rest.length;$('vList2').innerHTML=rest.map(row).join('');
+  if(rest.some(v=>act&&v.id===act.id))$('vMore').open=true;
+  if(keep){const el=document.querySelector(`input[name=vo][value="${CSS.escape(keep)}"]`);if(el)el.focus()}
+  const nat=L.some(v=>v.kind==='browser'&&v.nat);
+  $('voiceHint').textContent=piper.can?'Faber, Cadu e Jeff falam por dentro da rádio: saem no mesmo volume reforçado da música e funcionam sem internet. '+(nat?'As vozes do Edge são ainda mais naturais, mas falam no volume do Windows.':edge?'':'No Microsoft Edge aparecem também Francisca, Thalita e Antonio.')
+    :nat?'As vozes do Edge são as mais naturais e precisam de internet. Se a internet cair, a rádio fala com a próxima voz da lista.'
+    :IN_CLAUDE?(tts?'No Microsoft Edge aparecem também as vozes Francisca, Thalita e Antonio, tão naturais quanto a do Claude e sem depender da conta.':'Nesta janela só aparecem as vozes do computador. Abra a rádio no Microsoft Edge para ter as vozes naturais Francisca, Thalita e Antonio.')
+    :edge?'':'No Microsoft Edge aparecem também as vozes Francisca, Thalita e Antonio, as mais naturais. É só abrir este mesmo endereço no Edge.';
+  $('vvBox').hidden=false;
+}
+function voiceProg(id){const el=$('vp-'+id);if(!el){renderVoices();return}const pr=Math.round((piper.pr[id]||0)*100);el.setAttribute('aria-valuenow',pr);el.firstElementChild.style.width=pr+'%'}
+function onVoicePick(e){
+  const r=e.target.closest('input[name=vo]');if(!r)return;cfg.voice=r.value;persist();warned.clear();
+  const v=voiceList().find(x=>x.id===cfg.voice);if(v&&v.kind==='piper')piper.load(v.pv);renderVoices()}
+function onVoiceHear(e){
+  const b=e.target.closest('[data-hear]');if(!b)return;e.preventDefault();
+  const v=voiceList().find(x=>x.id===b.dataset.hear);if(!v)return;
+  if(v.kind==='piper'&&piper.st[v.pv.id]!=='ready')toast(`Preparando a voz ${v.name}. Na primeira vez ela baixa ${v.pv.mb} MB; a prévia toca quando terminar.`,null,null,9000);
+  speak(SAMPLE(),'Teste de voz: '+v.name,{kind:'test',voice:v.id,wait:true,front:true})}
+for(const id of ['vList','vList2']){$(id).addEventListener('change',onVoicePick);$(id).addEventListener('click',onVoiceHear)}
+
+/* ---------- horário da loja ---------- */
+function renderWeek(){
+  if(!$('week').contains(document.activeElement))
+    $('week').innerHTML='<div class="wd wdh" aria-hidden="true"><span></span><span>Liga às</span><span>Desliga às</span></div>'+[1,2,3,4,5,6,0].map(d=>{const x=cfg.week[d];
+      return `<div class="wd${x.open?'':' shut'}"><label class="sw"><input type="checkbox" data-wo="${d}"${x.open?' checked':''}> ${DAYS[d]}</label><input type="time" data-won="${d}" value="${x.on}" aria-label="${DAYS[d]}: liga às"${x.open?'':' disabled'}><input type="time" data-wof="${d}" value="${x.off}" aria-label="${DAYS[d]}: desliga às"${x.open?'':' disabled'}></div>`}).join('');
+  $('cwOn').checked=cfg.closeWarn.on;if(document.activeElement!==$('cwMin'))$('cwMin').value=cfg.closeWarn.min;if(document.activeElement!==$('cwText'))$('cwText').value=cfg.closeWarn.text;
+}
+$('week').addEventListener('change',e=>{const t=e.target,d=t.dataset.wo??t.dataset.won??t.dataset.wof;if(d==null)return;const x=cfg.week[+d];
+  if(t.dataset.wo!=null){x.open=t.checked;const row=t.closest('.wd');row.classList.toggle('shut',!x.open);row.querySelectorAll('input[type=time]').forEach(i=>i.disabled=!x.open)}
+  else if(T_RE.test(t.value)){if(t.dataset.won!=null)x.on=t.value;else x.off=t.value}
+  save()});
+$('cwOn').addEventListener('change',()=>{cfg.closeWarn.on=$('cwOn').checked;save()});
+$('cwMin').addEventListener('change',()=>{cfg.closeWarn.min=clamp(Math.round(+$('cwMin').value)||15,1,120);$('cwMin').value=cfg.closeWarn.min;save()});
+$('cwText').addEventListener('input',()=>{cfg.closeWarn.text=$('cwText').value.slice(0,400);save()});
+$('cwText').addEventListener('change',()=>{if(!cfg.closeWarn.text.trim()){cfg.closeWarn.text=CW0.text;$('cwText').value=CW0.text;save()}});
+
+/* ---------- abas ---------- */
+function tabs(list,onSel){const ts=[...list.querySelectorAll('[role=tab]')];
+  const sel=t=>{ts.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});onSel&&onSel(t)};
+  ts.forEach((t,i)=>{t.onclick=()=>sel(t);t.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==='Home'||e.key==='End'||k){e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?ts.length-1:(i+k+ts.length)%ts.length;ts[j].focus();sel(ts[j])}}});return sel}
+tabs(document.querySelector('.seg'));
+const selWork=tabs(document.querySelector('.tabs'));
+function selectWork(id){selWork($(id));$('work').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- ajustes simples ---------- */
+function bind(id,key,fn){BINDS.push([id,key]);const el=$(id),ck=el.type==='checkbox';ck?el.checked=!!cfg[key]:el.value=cfg[key];
+  el.addEventListener(ck?'change':'input',()=>{let v=ck?el.checked:el.value;if(el.type==='number'||el.type==='range'){v=+v;if(el.type==='number'){if(!isFinite(v)||el.value==='')return;v=Math.min(+el.max,Math.max(+el.min,v))}}cfg[key]=v;save();fn&&fn()});
+  if(el.type==='number')el.addEventListener('change',()=>{el.value=cfg[key]})}
+const lbl=()=>{$('duckV').textContent=cfg.duck?cfg.duck+'% do volume normal':'A música fica muda enquanto a voz fala';$('rateV').textContent=(cfg.rate/100).toFixed(2).replace('.',',')+'× a velocidade normal';$('voiceVolV').textContent=cfg.voiceVol+'% (não muda as vozes do Edge, do Chrome e do Claude, que têm volume fixo)'};
+bind('sEvery','sEvery',rebuildQueue);bind('xf','xf');bind('shuffle','shuffle',rebuildQueue);
+bind('aEvery','aEvery',()=>{nextAnnAt=Date.now()+cfg.aEvery*60000});bind('duck','duck',()=>{lbl();if(ctx&&duckers.size)ramp(bus,cfg.duck/100,.2)});bind('rate','rate',()=>{lbl();renderAnns()});
+bind('chime','chime');bind('hour','hour');bind('autoOn','autoOn');bind('repeatPage','repeatPage',renderPage);
+bind('level','level',relevel);bind('voiceVol','voiceVol',()=>{lbl();if(ctx)voiceG.gain.setTargetAtTime(cfg.voiceVol/100,ctx.currentTime,.05)});
+bind('station','station');$('station').addEventListener('change',()=>{if(!cfg.station.trim()){cfg.station=STATION0;$('station').value=cfg.station;save()}});lbl();
+
+/* ---------- fita métrica: os próximos minutos ---------- */
+const tapeEl=$('tape');
+function drawTape(){
+  const W=tapeEl.clientWidth;if(!W)return;
+  const mins=W<560?8:W<900?12:15,win=mins*60,pps=W/win,now=Date.now(),RH=30,LY=RH+6,LH=34;
+  let s=`<rect x="0" y="0" width="${W}" height="${RH}" rx="3" fill="#fff"/>`;
+  for(let t=15;t<win;t+=15){const x=(t*pps).toFixed(1),m=t%60===0,five=t%300===0;
+    s+=`<line x1="${x}" x2="${x}" y1="0" y2="${five?20:m?15:7}" stroke="${NAVY}" stroke-width="${five?2.6:1.2}"/>`;
+    if(m&&(W>=560||t%120===0))s+=`<text class="tn" x="${+x+4}" y="${RH-6}">${t/60}</text>`}
+  s+=`<text class="tn" x="${W-6}" y="${RH-6}" text-anchor="end">min</text><text class="tn" x="8" y="${RH-6}">agora</text>`;
+  const segs=[],d=ctx&&decks[cur];
+  if(current&&d){const dur=d.a.duration||current.dur||0;segs.push({it:current,len:Math.max(0,dur-d.a.currentTime),nw:true})}
+  for(const q of queue)segs.push({it:q.it,len:q.it.dur||(q.it.kind==='spot'?20:200)});
+  if(!segs.length)s+=`<text class="em" x="2" y="${LY+22}">A sequência aparece aqui quando houver músicas na rádio.</text>`;
+  let t=0;
+  for(const g of segs){if(t>=win)break;const x0=t*pps,w=Math.min(g.len,win-t)*pps;t+=g.len;const sp=g.it.kind==='spot';
+    s+=`<rect class="bk${sp?' sp':''}${g.nw?' nw':''}" x="${(x0+1).toFixed(1)}" y="${LY}" width="${Math.max(1,w-2).toFixed(1)}" height="${LH}" rx="6"/>`;
+    const ch=Math.floor((w-16)/7.6);if(ch>3){const n=ttl(g.it);s+=`<text class="bt${sp?' sp':''}" x="${(x0+9).toFixed(1)}" y="${LY+22}">${esc(n.length>ch?n.slice(0,ch-1)+'…':n)}</text>`}}
+  const pins=[],at=hhmm=>{const [hh,mm]=hhmm.split(':').map(Number),o=new Date(now);o.setHours(hh,mm,0,0);return (o-now)/1000};
+  if(status==='on'&&onAnns().length)pins.push([(nextAnnAt-now)/1000,'Anúncio '+hm(nextAnnAt)]);
+  if(cfg.hour){const h=new Date(now);h.setMinutes(60,0,0);pins.push([(h-now)/1000,'Hora certa '+hm(h)])}
+  const td=today();
+  if(td.open&&status==='on'){
+    if(cfg.closeWarn.on){const w=minus(td.off,cfg.closeWarn.min);pins.push([at(w),'Aviso de fechamento '+w])}
+    if(cfg.autoOn)pins.push([at(td.off),'Desliga '+td.off])}
+  pins.sort((a,b)=>a[0]-b[0]);let lastX=-999;
+  for(const [sec,l] of pins){if(sec<0||sec>win)continue;const x=Math.max(6,sec*pps),y=LY+LH+12,left=x>W-190||x-lastX<150&&x>190;
+    s+=`<line x1="${x}" x2="${x}" y1="0" y2="${y}" stroke="${NAVY}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="${NAVY}" stroke-width="2.4"/><text class="pl" x="${left?x-12:x+12}" y="${y+5}" text-anchor="${left?'end':'start'}">${esc(l)}</text>`;lastX=x}
+  s+=`<rect x="0" y="0" width="3" height="${LY+LH}" fill="${NAVY}"/>`;
+  tapeEl.innerHTML=s;
+}
+new ResizeObserver(drawTape).observe(tapeEl);
+
+/* ---------- medidores E/D ---------- */
+const mL=$('mL'),mR=$('mR'),mbuf=new Float32Array(1024),lvl=[0,0],peak=[0,0];
+function meters(){
+  [mL,mR].forEach((cv,i)=>{const W=cv.clientWidth,H=cv.clientHeight,r=window.devicePixelRatio||1;if(!W)return;if(cv.width!==Math.round(W*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+    const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W,H);
+    let v=0;if(ctx&&(status==='on'||cartItem||speaking)){const an=i?anR:anL;if(an){an.getFloatTimeDomainData(mbuf);let m=0;for(let k=0;k<mbuf.length;k++)m=Math.max(m,Math.abs(mbuf[k]));v=Math.min(1,Math.pow(m,.6))}}
+    lvl[i]=Math.max(v,lvl[i]*.9);peak[i]=Math.max(lvl[i],peak[i]-.006);
+    const n=Math.max(12,Math.floor(W/9)),sw=W/n;
+    for(let k=0;k<n;k++){const on=k/n<lvl[i]||Math.floor(peak[i]*n)===k&&peak[i]>.02;c.fillStyle=on?(k>n*.78?'#fff':NAVY):'rgba(47,31,100,.18)';c.fillRect(k*sw+1,0,sw-2,H)}});
+  requestAnimationFrame(meters);
+}
+requestAnimationFrame(meters);
+
+/* ================= relógio, horários automáticos, atalhos e início ================= */
+let lastHour=-1,lastAuto='',lastWarn='';
+setInterval(()=>{
+  const n=new Date(),k=hm(n),td=today();
+  $('clock').textContent=k+':'+String(n.getSeconds()).padStart(2,'0');
+  if(status==='on'){
+    if(Date.now()>=nextAnnAt){const on=onAnns();if(on.length)speak(on[annIdx++%on.length].t);nextAnnAt=Date.now()+cfg.aEvery*60000}
+    if(cfg.hour&&n.getMinutes()===0&&n.getHours()!==lastHour){lastHour=n.getHours();const h=n.getHours();
+      speak(`${cfg.station}. Hora certa: ${h===0?'meia-noite':h===12?'meio-dia':h+(h===1?' hora':' horas')}.`,'Hora certa '+k,{kind:'hour'})}
+    if(cfg.closeWarn.on&&td.open&&lastWarn!==k&&k===minus(td.off,cfg.closeWarn.min)){lastWarn=k;
+      speak(cfg.closeWarn.text.replace(/\{min\}/g,cfg.closeWarn.min),'Aviso de fechamento',{front:true})}
+    const d=decks[cur],a=d.a;
+    if(a.currentTime!==lastPos||fading||a.ended){lastPos=a.currentTime;lastProg=Date.now();if(lastPos>3)badN=0}
+    else if(Date.now()-lastProg>12000){lastProg=Date.now();trouble()}   /* travou sem tocar: segue adiante */
+    if(a.duration&&!fading&&d.item&&d.item.kind==='song'&&cfg.xf>0&&a.duration-a.currentTime<=cfg.xf&&a.duration>cfg.xf*3)advance(cfg.xf);
+  }
+  if(cfg.autoOn&&td.open&&lastAuto!==k){
+    if(k===td.on&&status!=='on'){lastAuto=k;tryAutoStart()}
+    else if(k===td.off&&status==='on'){lastAuto=k;stop(4);toast('Rádio desligada no horário da loja.')}
+  }
+  tick();
+},500);
+function tick(){
+  const d=ctx&&decks[cur],a=d&&d.a,has=current&&a&&a.duration;
+  $('el').textContent=fmt(has?a.currentTime:0);$('rem').textContent='-'+fmt(has?a.duration-a.currentTime:0);
+  $('sAnn').textContent=status==='on'&&onAnns().length?'em '+fmt((nextAnnAt-Date.now())/1000):status==='on'?'Nenhum na rotação':'Com a rádio ligada';
+  const qi=queue.findIndex(q=>q.it.kind==='spot');$('sVin').textContent=!spots.length?'Sem vinhetas':qi<0?'—':qi===0?'Logo depois desta':'Depois de '+plural(qi,'música','músicas');
+  const td=today();$('sHor').textContent=!cfg.autoOn?'Desligado':td.open?`Hoje: ${td.on} às ${td.off}`:'Hoje a loja não abre';
+  if(cartItem&&cartA.duration){const b=document.querySelector('.cart[aria-pressed=true]');if(b){b.querySelector('.fill').style.width=(cartA.currentTime/cartA.duration*100)+'%';b.querySelector('.d').textContent='Faltam '+fmt(cartA.duration-cartA.currentTime)}}
+  drawTape();
+}
+
+/* ---------- atalhos ---------- */
+$('keysClose').onclick=()=>$('keys').close();
+$('keysBtn').onclick=()=>{try{$('keys').showModal()}catch(e){$('keys').setAttribute('open','')}};
+document.addEventListener('keydown',e=>{
+  const tg=e.target,typing=/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable;
+  if(typing||e.ctrlKey||e.metaKey||e.altKey||$('keys').open||$('ask').open)return;
+  if(e.key===' '&&tg.tagName!=='BUTTON'&&tg.tagName!=='A'&&tg.tagName!=='SUMMARY'){e.preventDefault();$('play').click()}
+  else if(e.key==='c'||e.key==='C'){e.preventDefault();$('pgText').focus();$('pgBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(e.key==='p'||e.key==='P')$('skip').click();
+  else if(e.key==='a'||e.key==='A')sayNext();
+  else if(/^[1-9]$/.test(e.key)){const s=spots[+e.key-1];if(s)playCart(s)}
+  else if(e.key==='?')$('keysBtn').click();
+});
+
+/* ---------- instalar como aplicativo e funcionar sem internet (só fora do Claude) ---------- */
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('instBtn').hidden=false});
+window.addEventListener('appinstalled',()=>{instEv=null;$('instBtn').hidden=true});
+$('instBtn').onclick=async()=>{if(!instEv)return;const ev=instEv;instEv=null;$('instBtn').hidden=true;try{ev.prompt();await ev.userChoice}catch(e){}};
+async function pruneAudio(){if(!swOn||!GH.loaded)return;try{const c=await caches.open(ACACHE),keep=new Set([...cloudMap.values()].map(x=>new URL(x.url,location.href).href));for(const r of await c.keys())if(!keep.has(r.url))await c.delete(r)}catch(e){}}
+if(!IN_CLAUDE&&'serviceWorker' in navigator&&window.isSecureContext){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{swOn=true;pruneAudio();warm()}).catch(()=>{})}
+
+/* ---------- textos que dependem de onde a rádio está aberta ---------- */
+function noteEnv(){
+  const ecad=' Para tocar música comercial em loja aberta ao público, o estabelecimento precisa estar em dia com o ECAD; músicas livres de direitos dispensam essa taxa.';
+  $('noteTxt').textContent=(GH.on?'Anúncios, nomes, horários, ajustes e os áudios enviados para todos ficam no repositório público da rádio no GitHub: quem tem o link ouve, e só quem tem a chave de edição muda. A voz, o volume e os arquivos marcados como só neste computador são de cada computador. Envie para todos apenas áudios da loja ou músicas livres de direitos.'
+    :IN_CLAUDE?'Anúncios, nomes, horários e ajustes são compartilhados: quem tem permissão de edição e muda algo aqui muda para todos. A voz e o volume são de cada computador. Músicas e vinhetas adicionadas por quem tem acesso de edição tocam em todos os computadores que abrem o link com a conta do Claude conectada.'
+    :'Tudo fica guardado neste navegador, neste computador.')+ecad;
+}
+
+/* ---------- voltar a tocar sozinha depois de recarregar ---------- */
+let resumed=false;
+function maybeResume(){
+  if(resumed||status!=='off'||!cfg.wantOn||(!songs.length&&!spots.length))return;
+  resumed=true;tryAutoStart();
+}
+
+/* ---------- início ---------- */
+$('date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+renderAll();renderHist();renderWeek();renderPage();renderVoices();renderRec();tick();
+try{speechSynthesis.addEventListener('voiceschanged',renderVoices)}catch(e){}
+if(IN_CLAUDE)connectClaude();
+else if(ghDetect())ghStart();
+else setSync('Anúncios e ajustes ficam guardados neste computador.');
+noteEnv();
+openVDB().then(d=>{vdb=d});
+if(piper.can)setTimeout(()=>piper.probe(),1200);
+openDB().then(d=>{db=d;if(!db)toast('Não deu para guardar os arquivos neste navegador: eles somem ao fechar a página. Abra fora da janela anônima, no Chrome ou no Edge.',null,null,15000);return dbAll()}).then(async all=>{
+  for(const o of all){if(!o.title)o.title=o.name||'Sem título';if(o.artist==null)o.artist='';if(o.kind!=='song')o.kind='spot';localItems.push(o)}
+  rebuildLib();fillQueue();renderAll();updUp();autoSendLocal();maybeResume();
+  for(const o of all)if(!o.dur&&o.blob){o.dur=await duration(o.blob);if(o.dur)dbPut(o)}
+  renderAll();
+});
+
+}
+</script>
+</body>
+</html>
